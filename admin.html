@@ -256,7 +256,7 @@ $('#logout').onclick = () => { if (dirty && !confirm('সেভ না করা
 (() => {
   if (!location.protocol.startsWith('http')) { $('#login').hidden = false; $('#loginbox').hidden = true; $('#loginhelp').textContent = 'GitHub Pages-এ দেওয়ার পর অনলাইনে খুলুন: আপনার-লিংক/admin.html'; return; }
   const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
-  if (owner) { const first = location.pathname.split('/')[1]; $('#repo').value = `${owner}/${first && !first.includes('.') ? first : location.hostname}`; }
+  if (owner) { const first = location.pathname.split('/')[1]; $('#repo').value = `${owner}/${first && !first.includes('.') && first !== 'admin' ? first : location.hostname}`; }
   let o = null; try { o = JSON.parse(sessionStorage.getItem(TOK) || localStorage.getItem(TOK) || 'null'); } catch (e) {}
   if (o) { repo = o.repo; token = o.token; $('#repo').value = repo; }
   showLogin(); if (o) signIn();
