@@ -2,20 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#c5a88c">
 <title>Wedding Invitation</title>
-<meta property="og:title" content="Wedding Invitation">
-<meta property="og:description" content="You are warmly invited. Tap to open.">
+<!--share--><meta property="og:title" content="Wedding Invitation">
+<meta property="og:description" content="You are warmly invited. Tap to open."><!--/share-->
 <link rel="icon" href="assets/seal.webp">
+<link rel="preload" as="image" href="assets/curtain.webp">
+<link rel="preload" as="image" href="assets/side.webp">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="wait"><img src="assets/seal.webp" alt="" width="84" height="84"></div></div>
 <noscript>Please turn on JavaScript to see this invitation.</noscript>
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script src="ui.js"></script>
+<script src="boot.js"></script>
 </body>
 </html>

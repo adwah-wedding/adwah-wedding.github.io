@@ -1,45 +1,17 @@
-# Wedding invitation
+# Wedding invitation (GitHub Pages)
 
-`index.html` hocche invitation. `admin.html` diye shob info bodlate hoy. Kono server ba build lage na.
+- `index.html` : the invitation
+- `admin.html` : edit text, photos and music
+- `data.js` : saved details (the admin page updates it)
 
-## Info bodlano
+## Go live
+1. Create a **public** repository on GitHub.
+2. Upload everything inside this folder to the repository root and commit.
+3. Settings > Pages > Deploy from a branch > `main` / `(root)` > Save.
 
-1. Computer e `admin.html` double-click kore khulun.
-2. Info likhun. Dan pashe preview dekha jabe.
-3. **data.js ডাউনলোড** chapun.
-4. Folder er purono `data.js` er jaygay notun ta rakhun.
+## Admin
+Open `https://USERNAME.github.io/REPO/admin.html`. Log in with a fine-grained token
+(this repository only, **Contents: Read and write**). Never put the token in any file.
 
-Gaan dite chaile file ta `index.html` er pashe rakhun (jemon `music.mp3`), ar admin er "ভাষা ও গান" ongshe nam ta likhun.
-
-Nicher ↓ button chaple page dheere dheere nije scroll kore. Screen touch korle theme jay.
-
-## GitHub e push
-
-Age GitHub e ekta khali repository banan. Tarpor ei folder theke:
-
-```bash
-git init
-git add .
-git commit -m "Wedding invitation"
-git branch -M main
-git remote add origin https://github.com/USERNAME/REPO.git
-git push -u origin main
-```
-
-Tarpor GitHub e **Settings > Pages > Deploy from a branch > main > /(root) > Save**.
-Link hobe `https://USERNAME.github.io/REPO/`.
-
-Pore info bodlale notun `data.js` rekhe:
-
-```bash
-git add data.js
-git commit -m "Update details"
-git push
-```
-
-## Mone rakhben
-
-- Website er nam, thikana ar phone number link pele je keu dekhte parbe. Public repository te code o shobai dekhte pare.
-- `admin.html` online e thakleo keu eta diye apnar site bodlate parbe na. Eta shudhu file download kore. Na chaile `admin.html` push korben na.
-- RSVP kothao joma hoy na. Guest er WhatsApp khule apnar number e message jay.
-- Font gula open licence (SIL OFL) er.
+Saved changes appear on the site after a minute or two.
+Everything in a public repository, including old versions, can be seen by anyone.

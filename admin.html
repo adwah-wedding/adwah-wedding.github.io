@@ -17,12 +17,13 @@ details{background:#fffdf8;border:1px solid #dfcfb6;border-radius:10px;margin-bo
 summary{padding:14px 18px;font-weight:700;font-size:17px;cursor:pointer;color:#5f2f3c}
 .in{padding:2px 18px 20px}.f{margin-top:14px}.f>span,.f>label{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two small{display:block;color:#75595a;font-size:12.5px}
-input:not([type=checkbox],[type=file]),textarea,select{width:100%;font:500 16px/1.45 system-ui,NotoBn,sans-serif;color:#3b2528;padding:9px 11px;border:1px solid #bda98c;border-radius:7px;background:#fff}
+input:not([type=checkbox],[type=file],[type=radio],[type=range]),textarea,select{width:100%;font:500 16px/1.45 system-ui,NotoBn,sans-serif;color:#3b2528;padding:9px 11px;border:1px solid #bda98c;border-radius:7px;background:#fff}
 textarea{min-height:84px;resize:vertical}
 .ck{display:flex;gap:9px;align-items:center;font-weight:600;margin-top:12px;min-height:32px}.ck input{width:19px;height:19px;accent-color:#5f2f3c}
 .box{border-top:1px solid #dfcfb6;margin-top:20px;padding-top:4px}.box h3{font-size:16px;margin-top:12px;color:#5f2f3c}
 .hint{font-size:14px;color:#6b5050;margin-top:5px}.ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ph img{width:58px;height:74px;object-fit:cover;border-radius:6px}
 .file input{position:absolute;opacity:0;width:1px}
+.tune{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eadfcb;padding:7px 0}.tune label{flex:1;display:flex;gap:10px;align-items:center;font-weight:600;min-height:42px;flex-wrap:wrap}.tune small{font-weight:500;color:#75595a;overflow-wrap:anywhere}.tune input,[type=range]{accent-color:#5f2f3c}.tune input{width:19px;height:19px}[type=range]{width:100%;height:32px}
 #todo{background:#fbe9c4;border:1px solid #d9b468;border-radius:10px;padding:13px 18px;margin-bottom:14px}#todo ul{padding-left:20px}
 #todo.ok{background:#e3ecd8;border-color:#9db083}
 aside{position:sticky;top:84px;height:calc(100vh - 104px);display:flex;flex-direction:column;gap:10px}
@@ -30,24 +31,92 @@ iframe{flex:1;width:100%;border:8px solid #3d262b;border-radius:26px;background:
 aside div{display:flex;gap:8px;align-items:center}aside b{margin-right:auto}[aria-pressed=true]{background:#5f2f3c;color:#fff4e2}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3b2528;color:#fff;padding:12px 20px;border-radius:9px;max-width:92vw}#msg:empty{display:none}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;height:720px}}@media(max-width:520px){.two{grid-template-columns:1fr}.wrap{padding-inline:12px}}
+#login{max-width:400px;margin:12vh auto;background:#fffdf8;border:1px solid #dfcfb6;border-radius:12px;padding:30px 26px}#login h1{font:600 23px/1.4 Cinzel,NotoBn,serif;color:#5f2f3c;margin-bottom:6px}#login button{width:100%;justify-content:center;margin-top:16px;background:#5f2f3c;color:#fff4e2;border-color:#5f2f3c}#login .err{color:#9c2433;font-weight:600;margin-top:12px}#login .err:empty{display:none}
+#state{font-size:14px;color:#f3dfc4}button:disabled{opacity:.55;cursor:default}[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>বিয়ের কার্ড – Admin</h1><button class="link" id="reset">খসড়া মুছুন</button><label class="file">data.js খুলুন<input type="file" id="load" accept=".js"></label><button class="main" id="save">data.js ডাউনলোড</button></header>
+<form id="login" hidden><h1>বিয়ের কার্ড – Admin</h1><p id="loginhelp">লেখা, ছবি আর গান বদলাতে GitHub token দিয়ে লগইন করুন।</p><div id="loginbox"><div class="f"><label for="repo">GitHub repository (username/repo)</label><input id="repo" type="text" placeholder="username/wedding-invitation" autocapitalize="off" required></div><div class="f"><label for="pw">GitHub token</label><input id="pw" type="password" autocomplete="current-password" required></div><label class="ck"><input id="keep" type="checkbox">এই ডিভাইসে মনে রাখো</label><button>লগইন করুন</button></div><p class="err" role="alert"></p></form>
+<div id="panel" hidden>
+<header><h1>বিয়ের কার্ড – Admin</h1><span id="state" role="status"></span><button class="link" id="logout">লগআউট</button><button class="link" id="reset">বদল বাতিল</button><button class="main" id="save">সেভ করুন</button></header>
 <div class="wrap"><main><div id="todo" role="status"></div><form id="form"></form></main>
-<aside><div><b>প্রিভিউ</b><button type="button" data-pl="en">EN</button><button type="button" data-pl="bn">বাং</button></div><iframe id="pv" src="index.html?preview" title="Invitation preview"></iframe></aside></div>
+<aside><div><b>প্রিভিউ</b></div><iframe id="pv" title="Invitation preview"></iframe></aside></div>
+</div>
 <div id="msg" role="status"></div>
 <script src="data.js"></script>
+<script src="ui.js"></script>
+<script src="cover.js"></script>
 <script>
 (() => {
 'use strict';
 const KEY = 'invite-draft', $ = s => document.querySelector(s), F = $('#form');
 const clone = o => JSON.parse(JSON.stringify(o)), EVENTS = ['mehndi', 'nikah'];
-const tidy = d => { d.events = d.events.filter(e => EVENTS.includes(e.id)); if (!EVENTS.includes(d.main)) d.main = 'nikah'; return d; }, saved = tidy(clone(window.INVITE));
-let D = clone(saved), pl = D.lang, base = JSON.stringify(saved), openSet = new Set(['0']), msgT;
+const tidy = d => { d.events = d.events.filter(e => EVENTS.includes(e.id)); if (!EVENTS.includes(d.main)) d.main = 'nikah'; d.ui = {en: {...(d.ui && d.ui.en)}, bn: {...(d.ui && d.ui.bn)}}; return d; }, blank = () => ({en: {}, bn: {}});
+let saved = tidy(clone(window.INVITE)), D = clone(saved), base = '', version = '', dirty = false, busy = 0, openSet = new Set(['0']), msgT;
+const TUNES = [['assets/music-1.mp3', 'পিয়ানো (শান্ত)'], ['assets/music-2.mp3', 'বাঁশি (শান্ত)'], ['assets/music-3.mp3', 'সন্তুর (আনন্দের)']];
+let lastOwn = '', songBad = false; const player = new Audio();
+const stopSong = () => { player.pause(); document.querySelectorAll('[data-play]').forEach(b => b.textContent = 'শুনুন'); };
+player.addEventListener('ended', stopSong);
+const ownSrc = () => view(lastOwn || D.music);
+function checkSong() { songBad = false; const m = D.music; if (!m || m === 'none' || TUNES.some(t => t[0] === m)) return; lastOwn = m; const a = new Audio(); a.preload = 'metadata'; a.onerror = () => { if (D.music === m) { songBad = true; todo(); } }; a.src = view(m); }
+// ---- talking to GitHub ----
+const TOK = 'invite-gh';
+let token = '', repo = '', branch = '';
+const local = {}, pending = {}; // files uploaded but not yet committed
+const view = v => local[v] || v;
+async function gh(path, o = {}) {
+  const r = await fetch(`https://api.github.com/repos/${repo}${path}`, {cache: 'no-store', ...o, headers: {Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...o.headers}});
+  if (r.ok) return r;
+  if (r.status === 401) { forget(); showLogin('Token কাজ করছে না বা মেয়াদ শেষ। আবার লগইন করুন।'); throw new Error('login'); }
+  const e = new Error('http-' + r.status); e.status = r.status; throw e;
+}
+const api = async (path, body, method) => (await gh(path, body ? {method: method || 'POST', body: JSON.stringify(body)} : {})).json();
+const forget = () => { token = ''; try { sessionStorage.removeItem(TOK); localStorage.removeItem(TOK); } catch (e) {} };
+const b64 = blob => new Promise((y, n) => { const f = new FileReader(); f.onload = () => y(f.result.split(',')[1]); f.onerror = n; f.readAsDataURL(blob); });
+const putBlob = async blob => (await api('/git/blobs', {content: await b64(blob), encoding: 'base64'})).sha;
+const textOf = async sha => (await gh('/git/blobs/' + sha, {headers: {Accept: 'application/vnd.github.raw+json'}})).text();
+async function upload(blob, type) {
+  const ext = {'image/jpeg': 'jpg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/wav': 'wav'}[type];
+  const path = `assets/uploads/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  pending[path] = await putBlob(blob); local[path] = URL.createObjectURL(blob);
+  return path;
+}
+async function headState() {
+  const head = (await api('/git/ref/heads/' + branch)).object.sha;
+  const tree = (await api('/git/commits/' + head)).tree.sha;
+  const files = Object.fromEntries((await api(`/git/trees/${tree}?recursive=1`)).tree.map(f => [f.path, f.sha]));
+  if (!files['data.js'] || !files['index.html']) throw new Error('nofiles');
+  return {head, tree, files};
+}
+// the title, picture and text shown when the link is shared
+function shareHtml(html, d) {
+  const bn = d.lang === 'bn', t = o => (o && (o[d.lang] || o.en || o.bn)) || '', g = t(d.groom.short), b = t(d.bride.short);
+  const title = !g || !b ? 'Wedding Invitation' : bn ? `${g} ও ${b} | শুভ বিবাহের আমন্ত্রণ` : `${g} & ${b} | Wedding Invitation`;
+  const ev = d.events.filter(e => e.on && e.date), m = ev.find(e => e.id === d.main) || ev[0]; let when = '';
+  if (m) { const [y, mo, day] = m.date.split('-').map(Number); when = new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-GB', {timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric'}).format(new Date(Date.UTC(y, mo - 1, day))); }
+  const about = (when ? when + (bn ? '। ' : '. ') : '') + (bn ? 'আপনি সপরিবারে আমন্ত্রিত। খুলতে ট্যাপ করুন।' : 'You and your family are warmly invited. Tap to open.');
+  const site = new URL('./', location.href).href, img = site + (d.cover || 'assets/cover.jpg');
+  const P = (k, c) => `<meta property="${k}" content="${esc(c)}">`;
+  const head = [P('og:type', 'website'), P('og:url', site), P('og:title', title), P('og:description', about), P('og:image', img), P('og:image:width', '1200'), P('og:image:height', '630'), '<meta name="twitter:card" content="summary_large_image">', `<meta name="description" content="${esc(about)}">`].join('\n');
+  return html.replace(/<title>[^]*?<\/title>/, () => `<title>${esc(title)}</title>`).replace(/<!--share-->[^]*?<!--\/share-->/, () => `<!--share-->${head}<!--/share-->`);
+}
+async function commit(sent) {
+  const d = JSON.parse(sent), now = await headState();
+  if (now.files['data.js'] !== version) throw new Error('changed');
+  const text = str => putBlob(new Blob([str]));
+  const file = (path, sha) => ({path, mode: '100644', type: 'blob', sha});
+  const data = await text('/* All invitation details. Saved by admin.html. */\nwindow.INVITE = ' + JSON.stringify(d, null, 2) + ';\n');
+  const tree = [file('data.js', data), file('index.html', await text(shareHtml(await textOf(now.files['index.html']), d)))];
+  for (const [p, sha] of Object.entries(pending)) if (sent.includes(p)) tree.push(file(p, sha));
+  for (const p in now.files) if (/^assets\/uploads\/[^/]+\.\w+$/.test(p) && !sent.includes(p)) tree.push(file(p, null));
+  const t = await api('/git/trees', {base_tree: now.tree, tree});
+  const c = await api('/git/commits', {message: 'Update invitation from admin page', tree: t.sha, parents: [now.head]});
+  try { await api('/git/refs/heads/' + branch, {sha: c.sha}, 'PATCH'); } catch (x) { if (x.status === 422) throw new Error('changed'); throw x; }
+  version = data;
+}
+const state = () => { $('#state').textContent = busy ? 'আপলোড হচ্ছে…' : dirty ? 'সেভ করা হয়নি' : 'সব সেভ করা আছে'; $('#save').disabled = !!busy || !dirty; $('#reset').hidden = !dirty; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const say = m => { $('#msg').textContent = m; clearTimeout(msgT); msgT = setTimeout(() => $('#msg').textContent = '', 5000); };
-try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.base === base) { D = tidy(d.data); say('আগের খসড়া ফিরিয়ে আনা হয়েছে।'); } } catch (e) {}
+const say = m => { $('#msg').textContent = m; clearTimeout(msgT); msgT = setTimeout(() => $('#msg').textContent = '', 9000); };
 const get = p => p.split('.').reduce((o, k) => o[k], D);
 const set = (p, v) => { const k = p.split('.'), l = k.pop(); k.reduce((o, x) => o[x], D)[l] = v; };
 
@@ -55,20 +124,32 @@ const one = (p, label, type = 'text', hint = '') => `<div class="f"><label for="
 const two = (p, label, area) => `<div class="f"><span>${label}</span><div class="two">${['en', 'bn'].map(l => { const a = `data-p="${p}.${l}" aria-label="${label} (${l === 'en' ? 'English' : 'বাংলা'})"`; return `<div><small>${l === 'en' ? 'English' : 'বাংলা'}</small>${area ? `<textarea ${a}>${esc(get(p)[l])}</textarea>` : `<input ${a} value="${esc(get(p)[l])}">`}</div>`; }).join('')}</div></div>`;
 const chk = (p, label) => `<label class="ck"><input type="checkbox" data-p="${p}" ${get(p) ? 'checked' : ''}>${label}</label>`;
 const sel = (p, label, o) => `<div class="f"><label for="${p}">${label}</label><select id="${p}" data-p="${p}">${o.map(([v, n]) => `<option value="${esc(v)}" ${get(p) === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
-const photo = (p, label) => `<div class="f"><span>${label}</span><div class="ph">${get(p) ? `<img src="${esc(get(p))}" alt="">` : ''}<label class="file">ছবি বাছুন<input type="file" accept="image/*" data-photo="${p}"></label>${get(p) ? `<button type="button" data-act="nophoto" data-i="${p}">ছবি সরান</button>` : ''}</div></div>`;
+const photo = (p, label) => `<div class="f"><span>${label}</span><div class="ph">${get(p) ? `<img src="${esc(view(get(p)))}" alt="">` : ''}<label class="file">ছবি বাছুন<input type="file" accept="image/*" data-photo="${p}"></label>${get(p) ? `<button type="button" data-act="nophoto" data-i="${p}">ছবি সরান</button>` : ''}</div></div>`;
 
 function build() {
   const S = [];
-  S.push(['বর ও কনে', ['groom', 'bride'].map(k => { const n = k === 'groom' ? 'বরের' : 'কনের'; return `<div class="box"><h3>${k === 'groom' ? 'বর' : 'কনে'}</h3>${two(k + '.short', n + ' ডাক নাম')}${two(k + '.full', n + ' পুরো নাম')}${two(k + '.father', n + ' বাবার নাম')}${two(k + '.mother', n + ' মায়ের নাম')}</div>`; }).join('') + `<div class="box">${photo('couplePhoto', 'দুজনের ছবি (না দিলে আঁকা ছবি থাকবে)')}</div>`]);
+  S.push(['বর ও কনে', ['groom', 'bride'].map(k => { const n = k === 'groom' ? 'বরের' : 'কনের'; return `<div class="box"><h3>${k === 'groom' ? 'বর' : 'কনে'}</h3>${two(k + '.short', n + ' ডাক নাম')}${two(k + '.full', n + ' পুরো নাম')}${two(k + '.father', n + ' বাবার নাম')}${two(k + '.mother', n + ' মায়ের নাম')}</div>`; }).join('') + `<div class="box">${photo('couplePhoto', 'নিজেদের ছবি (প্রথম পাতায় এখনকার ছবির বদলে বসবে; খাড়া ছবি দিন, উপরে খালি জায়গা থাকলে নাম ভালো দেখাবে)')}</div>`]);
   S.push(['অনুষ্ঠান, তারিখ ও ভেন্যু', sel('main', 'কাউন্টডাউন কোন অনুষ্ঠানের?', D.events.map(e => [e.id, e.name.bn || e.name.en])) + D.events.map((e, i) => { const p = 'events.' + i; return `<div class="box"><h3>${esc(e.name.bn || e.name.en)}</h3>${chk(p + '.on', 'এই অনুষ্ঠান দেখাও')}${two(p + '.name', 'অনুষ্ঠানের নাম')}<div class="two">${one(p + '.date', 'তারিখ', 'date')}${one(p + '.time', 'সময় (বাংলাদেশ)', 'time')}</div>${two(p + '.venue', 'ভেন্যু')}${two(p + '.address', 'ঠিকানা')}${one(p + '.map', 'Google Maps লিংক', 'url', 'Google Maps → Share → Copy link। খালি থাকলে লোকেশন বাটন দেখাবে না।')}</div>`; }).join('')]);
   S.push(['আমাদের গল্প', chk('story.on', 'গল্প দেখাও') + D.story.items.map((s, i) => { const p = 'story.items.' + i; return `<div class="box"><h3>গল্প ${i + 1}</h3>${one(p + '.year', 'সাল')}${two(p + '.title', 'শিরোনাম')}${two(p + '.text', 'লেখা', 1)}${photo(p + '.photo', 'ছবি (ঐচ্ছিক)')}<div class="f"><button type="button" data-act="delstory" data-i="${i}">গল্প ${i + 1} মুছুন</button></div></div>`; }).join('') + `<div class="f"><button type="button" data-act="addstory">+ আরেকটি গল্প</button></div>`]);
   S.push(['আয়াত, চিঠি ও উপহারের লেখা', chk('verse.on', 'আয়াত দেখাও') + two('verse.text', 'আয়াতের অনুবাদ', 1) + two('verse.ref', 'সূত্র') + `<div class="box">${chk('letter.on', 'চিঠি দেখাও')}${two('letter.text', 'অতিথিকে চিঠি', 1)}</div><div class="box">${two('request', 'আমন্ত্রণের লাইন', 1)}</div><div class="box">${chk('gift.on', 'উপহারের অংশ দেখাও')}${two('gift.text', 'উপহারের লেখা', 1)}</div>`]);
   S.push(['RSVP (WhatsApp)', chk('rsvp.on', 'RSVP ফর্ম দেখাও') + one('rsvp.bridePhone', 'কনেপক্ষের WhatsApp নম্বর', 'tel') + one('rsvp.groomPhone', 'বরপক্ষের WhatsApp নম্বর', 'tel', 'যেমন 01XXXXXXXXX। বিদেশি নম্বর হলে দেশের কোডসহ লিখুন। এই নম্বর ওয়েবসাইটে সবাই দেখতে পাবে।') + one('rsvp.deadline', 'উত্তর দেওয়ার শেষ তারিখ (ঐচ্ছিক)', 'date')]);
   S.push(['অতিথিদের শুভেচ্ছা', `<p class="hint">WhatsApp-এ পাওয়া শুভেচ্ছা এখানে যোগ করুন। একটিও না থাকলে এই অংশ দেখাবে না।</p>` + D.wishes.map((w, i) => `<div class="box">${one(`wishes.${i}.name`, 'নাম')}<div class="f"><label for="w${i}">শুভেচ্ছা</label><textarea id="w${i}" data-p="wishes.${i}.text">${esc(w.text)}</textarea></div><div class="f"><button type="button" data-act="delwish" data-i="${i}">এই শুভেচ্ছা মুছুন</button></div></div>`).join('') + `<div class="f"><button type="button" data-act="addwish">+ শুভেচ্ছা যোগ করুন</button></div>`]);
-  S.push(['ভাষা ও গান', sel('lang', 'প্রথমে কোন ভাষায় খুলবে?', [['en', 'English'], ['bn', 'বাংলা']]) + chk('toggle', 'ভাষা বদলানোর বাটন দেখাও') + one('music', 'গানের ফাইলের নাম', 'text', 'গানের ফাইলটি index.html-এর পাশে রাখুন, তারপর এখানে নাম লিখুন, যেমন music.mp3')]);
+  const cur = D.music || TUNES[0][0], own = cur !== 'none' && !TUNES.some(t => t[0] === cur);
+  S.push(['গান', `<p class="hint">অতিথি খাম খুললে এই গান বাজবে।</p><div role="radiogroup" aria-label="গান">` + TUNES.map(([v, n]) => `<div class="tune"><label><input type="radio" name="tune" value="${v}" ${cur === v ? 'checked' : ''}>${n}</label><button type="button" data-play="${v}">শুনুন</button></div>`).join('')
+    + `<div class="tune"><label><input type="radio" name="tune" value="own" ${own ? 'checked' : ''} ${own || lastOwn ? '' : 'disabled'}>নিজের গান${own ? `<small id="ownname">${esc(D.musicName || '')}</small>` : ''}</label>${own ? `<button type="button" data-play="own">শুনুন</button>` : ''}</div>`
+    + `<div class="tune"><label><input type="radio" name="tune" value="none" ${cur === 'none' ? 'checked' : ''}>গান চাই না</label></div></div>`
+    + `<div class="f"><label class="file">নিজের গান আপলোড করুন<input type="file" id="song" accept=".mp3,.m4a,.aac,.ogg,.wav,audio/*"></label><p class="hint">MP3 সবচেয়ে ভালো, ৫ MB-এর কম হলে দ্রুত চলবে। যে গান ব্যবহারের অনুমতি আছে শুধু সেটি দিন।</p></div>`
+    + `<div class="f"><label for="volume">গানের শব্দ: <output id="vol">${D.volume || 70}</output>%</label><input id="volume" type="range" min="10" max="100" step="5" value="${D.volume || 70}"><p class="hint">iPhone-এ শব্দ ফোনের নিজের ভলিউম অনুযায়ী চলে।</p></div>`]);
+  S.push(['ভাষা', sel('lang', 'ওয়েবসাইট কোন ভাষায় দেখাবে?', [['en', 'English'], ['bn', 'বাংলা']])]);
+  const W = window.INVITE_UI, SKIP = ['music', 'auto', 'switch'];
+  S.push(['ওয়েবসাইটের ছোট লেখাগুলো', `<p class="hint">যেমন “With love”, “Our Story”, বাটনের লেখা। ঘর খালি রাখলে ভেতরে হালকা রঙে দেখানো লেখাটিই থাকবে।</p>` + Object.keys(W.en).filter(k => !SKIP.includes(k)).map(k => `<div class="f"><div class="two">${['en', 'bn'].map(l => `<input data-p="ui.${l}.${k}" maxlength="200" aria-label="${esc(W.en[k])} (${l === 'en' ? 'English' : 'বাংলা'})" placeholder="${esc(W[l][k])}" value="${esc(D.ui[l][k] || '')}">`).join('')}</div></div>`).join('')]);
+  S.push(['লিংকের কভার ছবি', `<p class="hint">WhatsApp, Facebook বা Messenger-এ লিংক দিলে এই ছবি দেখাবে। নাম বা তারিখ বদলে “সেভ করুন” চাপলে ছবিটি নিজে থেকেই বদলে যাবে।</p><img id="cv" alt="লিংকের কভার ছবি" style="width:100%;margin-top:12px;border-radius:8px;display:block;aspect-ratio:1200/630;background:#e6d8c3">`]);
   F.innerHTML = S.map(([h, b], i) => `<details data-s="${i}" ${openSet.has(String(i)) ? 'open' : ''}><summary>${h}</summary><div class="in">${b}</div></details>`).join('');
+  showCover();
   F.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => openSet[d.open ? 'add' : 'delete'](d.dataset.s)));
 }
+let cvKey = '', cvURL = '', cvT;
+function showCover() { const i = $('#cv'); if (!i) return; if (cvURL) i.src = cvURL; const k = coverKey(D); if (k === cvKey) return; clearTimeout(cvT); cvT = setTimeout(async () => { try { const b = await drawCover(D, window.INVITE_UI); if (cvURL) URL.revokeObjectURL(cvURL); cvURL = URL.createObjectURL(b); cvKey = k; const n = $('#cv'); if (n) n.src = cvURL; } catch (e) {} }, 500); }
 function todo() {
   const L = [], w = [];
   if (['groom', 'bride'].some(k => ['short', 'full', 'father', 'mother'].some(f => /^(Groom|Bride)('s (father|mother)| Full Name)?$/.test(D[k][f].en) || /^(বর|কনে)$|(পুরো নাম|বাবার নাম|মায়ের নাম)$/.test(D[k][f].bn)))) L.push('বর-কনে ও বাবা-মায়ের নাম (English ও বাংলা)');
@@ -79,23 +160,47 @@ function todo() {
   if (ev.some(e => e.map && !/^https?:\/\//i.test(e.map))) L.push('Google Maps লিংক https:// দিয়ে শুরু হতে হবে');
   if (D.story.on && D.story.items.some(s => /^Write one or two/.test(s.text.en) || /এখানে দুই লাইনে লিখুন/.test(s.text.bn))) L.push('আমাদের গল্প');
   if (D.rsvp.on && !D.rsvp.groomPhone && !D.rsvp.bridePhone) L.push('RSVP-এর WhatsApp নম্বর');
+  if (songBad) L.push('নিজের গান পাওয়া যাচ্ছে না। গানটি আবার আপলোড করুন');
   $('#todo').className = L.length ? '' : 'ok';
-  $('#todo').innerHTML = L.length ? `<b>এখনো বাকি</b><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>` : '<b>সব তথ্য দেওয়া হয়েছে।</b> data.js ডাউনলোড করে আপলোড করুন।';
+  $('#todo').innerHTML = L.length ? `<b>এখনো বাকি</b><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>` : '<b>সব তথ্য দেওয়া হয়েছে।</b> লিংক এখন অতিথিদের পাঠাতে পারেন।';
 }
 let ready = false;
-const push = () => { if (ready) $('#pv').contentWindow.postMessage({invite: clone(D), lang: pl}, '*'); document.querySelectorAll('[data-pl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pl === pl)); };
-let T; const changed = () => { todo(); clearTimeout(T); T = setTimeout(() => { push(); try { localStorage.setItem(KEY, JSON.stringify({base, data: D})); } catch (e) { say('খসড়া ব্রাউজারে রাখা গেল না। এখনই data.js ডাউনলোড করুন।'); } }, 350); };
+const push = () => { if (ready) $('#pv').contentWindow.postMessage({invite: JSON.parse(JSON.stringify(D), (k, v) => typeof v === 'string' ? view(v) : v), lang: D.lang}, '*'); };
+let T; const changed = () => { dirty = true; state(); todo(); clearTimeout(T); T = setTimeout(() => { push(); showCover(); try { localStorage.setItem(KEY, JSON.stringify({base, data: D, pending})); } catch (e) {} }, 350); };
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 addEventListener('message', e => { if (e.source === $('#pv').contentWindow && e.data === 'invite-ready') { ready = true; push(); } });
 $('#pv').addEventListener('load', () => { ready = true; push(); });
 
+F.addEventListener('change', async e => {
+  if (e.target.name === 'tune') { stopSong(); D.music = e.target.value === 'own' ? lastOwn : e.target.value; checkSong(); changed(); return; }
+  if (e.target.id !== 'song') return;
+  const f = e.target.files[0]; if (!f) return; stopSong();
+  const ext = (f.name.match(/\.(mp3|m4a|aac|ogg|wav)$/i) || [])[1];
+  if (!ext) { say('MP3, M4A, AAC, OGG বা WAV ফাইল দিন।'); e.target.value = ''; return; }
+  if (f.size > 18 * 1048576) { say('গানটি ১৮ MB-এর বেশি। ছোট MP3 দিন।'); e.target.value = ''; return; }
+  const url = URL.createObjectURL(f), ok = await new Promise(y => { const a = new Audio(); a.onloadedmetadata = () => y(true); a.onerror = () => y(false); a.src = url; });
+  if (!ok) { URL.revokeObjectURL(url); say('এই গান চালানো গেল না। অন্য একটি MP3 দিয়ে চেষ্টা করুন।'); e.target.value = ''; return; }
+  URL.revokeObjectURL(url); busy++; state();
+  const type = {mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', wav: 'audio/wav'}[ext.toLowerCase()];
+  try { D.music = lastOwn = await upload(f, type, p => say(`গান আপলোড হচ্ছে… ${p}%`)); D.musicName = f.name; songBad = false; build(); changed(); say('গান আপলোড হয়েছে। এখন “সেভ করুন” চাপুন।'); }
+  catch (x) { if (x.message !== 'login') say('গান আপলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'); }
+  busy--; state();
+});
+F.addEventListener('input', e => { if (e.target.id === 'volume') { D.volume = +e.target.value; $('#vol').textContent = D.volume; player.volume = D.volume / 100; changed(); } });
+F.addEventListener('click', e => {
+  const b = e.target.closest('[data-play]'); if (!b) return; const on = b.textContent === 'থামান'; stopSong(); if (on) return;
+  player.src = b.dataset.play === 'own' ? ownSrc() : b.dataset.play; player.volume = (D.volume || 70) / 100; b.textContent = 'থামান'; player.play().catch(() => { stopSong(); say('গানটি চালানো গেল না।'); });
+});
 F.addEventListener('submit', e => e.preventDefault());
 F.addEventListener('input', e => { const p = e.target.dataset.p; if (!p) return; set(p, e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'text' || e.target.tagName === 'TEXTAREA' ? e.target.value : e.target.value.trim()); if (p === 'lang') pl = D.lang; changed(); });
 F.addEventListener('change', async e => {
   const p = e.target.dataset.photo, f = e.target.files && e.target.files[0]; if (!p || !f) return;
   try {
-    const b = await createImageBitmap(f, {imageOrientation: 'from-image'}), k = Math.min(1, 1000 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+    const b = await createImageBitmap(f, {imageOrientation: 'from-image'}), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = document.createElement('canvas');
     c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
-    set(p, c.toDataURL('image/jpeg', .82)); build(); changed();
+    const blob = await new Promise(y => c.toBlob(y, 'image/jpeg', .84)); busy++; state(); say('ছবি আপলোড হচ্ছে…');
+    try { const url = await upload(blob, 'image/jpeg'); set(p, url); build(); changed(); say('ছবি আপলোড হয়েছে। এখন “সেভ করুন” চাপুন।'); } catch (x) { if (x.message !== 'login') say('ছবি আপলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'); }
+    busy--; state();
   } catch (x) { say('এই ছবি খোলা গেল না। JPG বা PNG দিয়ে চেষ্টা করুন।'); }
 });
 F.addEventListener('click', e => {
@@ -103,19 +208,59 @@ F.addEventListener('click', e => {
   ({nophoto: () => set(b.dataset.i, ''), delstory: () => D.story.items.splice(i, 1), addstory: () => D.story.items.push({year: '', title: {...e2}, text: {...e2}, photo: ''}), delwish: () => D.wishes.splice(i, 1), addwish: () => D.wishes.push({name: '', text: ''})})[b.dataset.act]();
   build(); changed();
 });
-document.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { pl = b.dataset.pl; push(); });
-$('#save').onclick = () => {
-  const js = '/* All invitation details. Edit with admin.html, then replace this file. */\nwindow.INVITE = ' + JSON.stringify(D, null, 2).replace(/</g, '\\u003c') + ';\n';
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([js], {type: 'text/javascript'})); a.download = 'data.js'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  say('data.js ডাউনলোড হয়েছে। পুরোনো data.js-এর জায়গায় এটি রাখুন।');
+$('#save').onclick = async () => {
+  if (busy) return; busy++; $('#save').disabled = true; $('#save').textContent = 'সেভ হচ্ছে…'; let sent = '';
+  try {
+    const key = coverKey(D); if (D.coverKey !== key || !D.cover) { const b = await drawCover(D, window.INVITE_UI), u = await upload(b, 'image/jpeg'); D.cover = u; D.coverKey = key; }
+    sent = JSON.stringify(D);
+    await commit(sent); base = version; saved = tidy(JSON.parse(sent));
+    if (JSON.stringify(D) === sent) { D = clone(saved); dirty = false; clearTimeout(T); try { localStorage.removeItem(KEY); } catch (e) {} build(); todo(); push(); }
+    say('সেভ হয়েছে। ১–২ মিনিটের মধ্যে ওয়েবসাইটে দেখা যাবে।');
+  } catch (x) {
+    if (x.message === 'changed') say('অন্য কোথাও থেকে এর মধ্যে বদল করা হয়েছে। পেজটি রিলোড করে আবার বদল করুন।');
+    else if (x.status === 403 || x.status === 404) say('Token-এর লেখার অনুমতি নেই। Contents: Read and write দিন।');
+    else if (x.message !== 'login') say('সেভ হয়নি। ইন্টারনেট দেখে আবার চাপুন। আপনার বদলগুলো হারায়নি।');
+  }
+  busy--; $('#save').textContent = 'সেভ করুন'; state();
 };
-$('#load').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try { const s = await f.text(), d = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)); if (!d.groom || !d.events || !d.story || !d.rsvp) throw 0; D = tidy(d); pl = D.lang; build(); changed(); say('ফাইল খোলা হয়েছে।'); } catch (x) { say('এটি এই ওয়েবসাইটের data.js নয়।'); }
-  e.target.value = '';
+let arm = false; $('#reset').onclick = e => { if (!arm) { arm = true; e.target.textContent = 'নিশ্চিত? আবার চাপুন'; setTimeout(() => { arm = false; e.target.textContent = 'বদল বাতিল'; }, 4000); return; } arm = false; e.target.textContent = 'বদল বাতিল'; try { localStorage.removeItem(KEY); } catch (x) {} D = clone(saved); lastOwn = ''; dirty = false; clearTimeout(T); stopSong(); pl = D.lang; checkSong(); build(); todo(); push(); state(); say('শেষ সেভ করা তথ্য ফিরিয়ে আনা হয়েছে।'); };
+// ---- signing in ----
+function showLogin(m) { stopSong(); $('#panel').hidden = true; $('#login').hidden = false; $('#login .err').textContent = m || ''; $('#pw').focus(); }
+async function start() {
+  branch = (await api('')).default_branch;
+  const now = await headState(), src = await textOf(now.files['data.js']);
+  saved = tidy(JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1))); version = base = now.files['data.js'];
+  D = clone(saved); dirty = !D.cover || D.coverKey !== coverKey(D);
+  // saved files may not be live yet, or may be waiting in an unsaved draft
+  let draft = null; try { draft = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (draft && draft.base === base && JSON.stringify(draft.data) !== JSON.stringify(saved)) {
+    D = tidy(draft.data); dirty = true; Object.assign(pending, draft.pending);
+    for (const [p, sha] of Object.entries(pending)) { try { const b = await (await gh('/git/blobs/' + sha, {headers: {Accept: 'application/vnd.github.raw+json'}})).blob(); local[p] = URL.createObjectURL(b); } catch (e) { delete pending[p]; } }
+    say('আগের সেভ না করা বদলগুলো ফিরিয়ে আনা হয়েছে।');
+  }
+  $('#login').hidden = true; $('#panel').hidden = false; if (!$('#pv').src) $('#pv').src = 'index.html?preview'; checkSong(); build(); todo(); push(); state();
+}
+const why = x => x.message === 'nofiles' ? 'এই repository-তে data.js বা index.html মূল ফোল্ডারে নেই।' : x.status === 404 ? 'Repository পাওয়া যায়নি, বা token-কে এটির অনুমতি দেওয়া হয়নি।' : x.status === 403 ? 'অনুমতি নেই, বা অনেকবার চেষ্টা হয়েছে।' : 'সংযোগ হচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+async function signIn() {
+  const err = $('#login .err'), b = $('#login button'); b.disabled = true; err.textContent = '';
+  try { if (version) { await api(''); $('#login').hidden = true; $('#panel').hidden = false; state(); } else await start(); $('#pw').value = ''; }
+  catch (x) { if (x.message !== 'login') { $('#login').hidden = false; err.textContent = why(x); } }
+  b.disabled = false;
+}
+$('#login').onsubmit = e => {
+  e.preventDefault(); repo = $('#repo').value.trim().replace(/^https:\/\/github\.com\/|\.git$|\/$/g, ''); token = $('#pw').value.trim();
+  try { sessionStorage.setItem(TOK, JSON.stringify({repo, token})); if ($('#keep').checked) localStorage.setItem(TOK, JSON.stringify({repo, token})); } catch (x) {}
+  signIn();
 };
-let arm = false; $('#reset').onclick = e => { if (!arm) { arm = true; e.target.textContent = 'নিশ্চিত? আবার চাপুন'; setTimeout(() => { arm = false; e.target.textContent = 'খসড়া মুছুন'; }, 4000); return; } arm = false; e.target.textContent = 'খসড়া মুছুন'; try { localStorage.removeItem(KEY); } catch (x) {} D = clone(saved); pl = D.lang; build(); todo(); push(); say('খসড়া মুছে data.js-এর তথ্য ফেরানো হয়েছে।'); };
-build(); todo(); push();
+$('#logout').onclick = () => { if (dirty && !confirm('সেভ না করা বদল আছে। তবু লগআউট করবেন?')) return; dirty = false; forget(); location.reload(); };
+(() => {
+  if (!location.protocol.startsWith('http')) { $('#login').hidden = false; $('#loginbox').hidden = true; $('#loginhelp').textContent = 'GitHub Pages-এ দেওয়ার পর অনলাইনে খুলুন: আপনার-লিংক/admin.html'; return; }
+  const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
+  if (owner) { const first = location.pathname.split('/')[1]; $('#repo').value = `${owner}/${first && !first.includes('.') ? first : location.hostname}`; }
+  let o = null; try { o = JSON.parse(sessionStorage.getItem(TOK) || localStorage.getItem(TOK) || 'null'); } catch (e) {}
+  if (o) { repo = o.repo; token = o.token; $('#repo').value = repo; }
+  showLogin(); if (o) signIn();
+})();
 })();
 </script>
 </body>

@@ -4,19 +4,15 @@ const app = document.getElementById('app'), root = document.documentElement;
 const PREVIEW = new URLSearchParams(location.search).has('preview') && window.parent !== window;
 let D = window.INVITE, lang, opened = PREVIEW, audio = null, form = {}, auto = 0;
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-try { lang = localStorage.getItem('invite-lang'); } catch (e) {}
-if (!D.toggle || !['en', 'bn'].includes(lang)) lang = D.lang;
+lang = D.lang;
 
-const UI = {
- en: {inv:'Wedding invitation of',tap:'Tap to open',bis:'In the name of Allah',save:'Save the date',keep:'Keep the date',d:'Days',h:'Hours',m:'Minutes',s:'Seconds',love:'With love',fam:'Together with their families',groom:'The groom',bride:'The bride',son:'Son of',dau:'Daughter of',began:'How it began',story:'Our Story',join:'Join us for',cel:'The Celebrations',dir:'Directions',cal:'Add to calendar',grat:'With gratitude',gift:'A Gift, If You Wish',need:'Our celebration needs you',will:'Will You Join Us?',by:'Please reply by',reply:'Your reply',yes:'Joyfully accepts',no:'Regretfully declines',to:'Replying to',bf:"Bride's family",gf:"Groom's family",name:'Your name',from:'From…',wish:'Your wish for the couple',wph:'A wish, a prayer…',send:'Send my reply',note:'This opens WhatsApp with your reply ready to send.',need1:'Please choose a reply and write your name.',nophone:'Replies are not open yet. Please check back soon.',from2:'From your guests',notes:'Notes of Good Wishes',see:'We look forward to seeing you',tba:'Date to be announced',music:'Play or pause music',switch:'বাংলায় দেখুন',auto:'Start or stop slow scrolling'},
- bn: {inv:'শুভ বিবাহের আমন্ত্রণ',tap:'খুলতে ট্যাপ করুন',bis:'আল্লাহর নামে',save:'তারিখটি মনে রাখুন',keep:'ক্যালেন্ডারে রাখুন',d:'দিন',h:'ঘণ্টা',m:'মিনিট',s:'সেকেন্ড',love:'ভালোবাসাসহ',fam:'দুই পরিবারের পক্ষ থেকে',groom:'বর',bride:'কনে',son:'পিতা-মাতা',dau:'পিতা-মাতা',began:'যেভাবে শুরু',story:'আমাদের গল্প',join:'আপনি আমন্ত্রিত',cel:'অনুষ্ঠানসমূহ',dir:'লোকেশন দেখুন',cal:'ক্যালেন্ডারে যোগ করুন',grat:'কৃতজ্ঞতায়',gift:'উপহার প্রসঙ্গে',need:'আপনার অপেক্ষায় আমরা',will:'আপনি আসছেন তো?',by:'উত্তর জানানোর শেষ তারিখ',reply:'আপনার উত্তর',yes:'সানন্দে আসছি',no:'দুঃখিত, পারছি না',to:'কাকে জানাচ্ছেন',bf:'কনেপক্ষ',gf:'বরপক্ষ',name:'আপনার নাম',from:'নাম লিখুন…',wish:'বর-কনের জন্য শুভকামনা',wph:'দোয়া বা শুভেচ্ছা…',send:'উত্তর পাঠান',note:'আপনার উত্তরসহ WhatsApp খুলবে।',need1:'উত্তর বেছে নিয়ে আপনার নাম লিখুন।',nophone:'উত্তর নেওয়া এখনো শুরু হয়নি। একটু পরে আবার দেখুন।',from2:'অতিথিদের কাছ থেকে',notes:'শুভেচ্ছা বার্তা',see:'আপনার আসার অপেক্ষায় রইলাম',tba:'তারিখ শীঘ্রই জানানো হবে',music:'গান চালু বা বন্ধ',switch:'View in English',auto:'ধীরে স্ক্রল চালু বা বন্ধ'}
-};
+const word = k => { const o = D.ui && D.ui[lang] && D.ui[lang][k]; return o || window.INVITE_UI[lang][k]; };
 const EVENTS = ['mehndi', 'nikah'], list = () => D.events.filter(e => e.on && EVENTS.includes(e.id)), pick = l => l.find(e => e.id === D.main) || l.find(e => e.id === 'nikah') || l[0];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const raw = o => (o && (o[lang] || o.en || o.bn)) || '';
-const t = o => esc(raw(o)), u = k => esc(UI[lang][k]);
+const t = o => esc(raw(o)), u = k => esc(word(k));
 const dg = v => lang === 'bn' ? String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(v);
-const safeImg = s => /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|(?!\w+:|\/\/)[^"'<>]+)$/.test(s || '') ? s : '';
+const safeImg = s => PREVIEW && /^blob:/.test(s || '') ? s : /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|(?!\w+:|\/\/)[^"'<>]+)$/.test(s || '') ? s : '';
 const safeUrl = s => /^https?:\/\//i.test(s || '') ? s : '';
 const parts = e => (e.date || '').split('-').map(Number);
 const wall = e => { const [y, m, d] = parts(e); return y ? new Date(Date.UTC(y, m - 1, d)) : null; };
@@ -48,19 +44,18 @@ function render() {
   root.lang = lang;
   const evs = list(), main = pick(evs);
   const and = lang === 'bn' ? 'ও' : '&amp;', g = t(D.groom.short), b = t(D.bride.short), mono = initial(D.groom.short) + initial(D.bride.short);
-  const long = Math.max(raw(D.groom.short).length, raw(D.bride.short).length) > 9 ? ' long' : '';
+  const long = Math.max(raw(D.groom.short).length, raw(D.bride.short).length) > (lang === 'bn' ? 6 : 8) ? ' long' : '';
   document.title = `${raw(D.groom.short)} & ${raw(D.bride.short)}`;
   const person = (p, img, role, of) => `<div><img src="assets/${img}.webp" alt=""><p class="eyebrow">${u(role)}</p><h3${Math.max(...raw(p.full).split(/\s+/).map(w => w.length)) > 7 ? ' class="long"' : ''}>${t(p.full)}</h3><p class="it">${u(of)}</p><p>${t(p.father)}</p><p>${t(p.mother)}</p></div>`;
   const pics = ['lantern', 'nikah', 'couple'], hp = safeImg(D.couplePhoto);
   app.innerHTML = `
-${opened ? '' : `<div id="cover"><i class="curt l"></i><i class="curt r"></i><div class="env"><div class="body"></div>
+${opened ? '' : `<div id="cover"><div class="curt l"><i></i></div><div class="curt r"><i></i></div><div class="env"><div class="body"></div>
  <div class="flapwrap"><div class="flap"></div></div><img class="side" src="assets/side.webp" alt=""><img class="side r" src="assets/side.webp" alt="">
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" vector-effect="non-scaling-stroke"><path d="M0 0L50 47L100 0" stroke="#8c652c" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M0 0L50 47L100 0" stroke="#f3e2bd" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M0 100L42 54M100 100L58 54" stroke="#f4e6c8" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g></svg>
  <div class="envtext"><p class="eyebrow">${u('inv')}</p><p class="script">${g} ${and} ${b}</p><button class="btn" data-open>${u('tap')}</button></div>
  <button class="seal" data-open aria-label="${u('tap')}"><b>${mono}</b></button></div></div>`}
 <main>
-<section class="hero"><div class="in names"><div class="mono">${mono}</div><h1 class="script${long}">${g}</h1><p class="amp">${and}</p><p class="script${long}" role="heading" aria-level="1">${b}</p></div>
- ${hp ? `<img class="photo-hero" src="${esc(hp)}" alt="${g} &amp; ${b}">` : '<img class="couple" src="assets/couple.webp" alt="">'}</section>
+<section class="hero"><div class="scene"><img src="${hp ? esc(hp) : 'assets/scene.webp'}" alt="">${CALM || hp ? '' : '<video src="assets/scene.mp4" muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>'}</div><div class="in names"><div class="crest"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#a87a32" stroke-width="1.6"/><g fill="#b98f4a"><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(45.8 103.7) rotate(254)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(36.2 99.3) rotate(335)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(27.8 92.9) rotate(280)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(21.2 84.6) rotate(362)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(16.6 75.1) rotate(307)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(14.3 64.8) rotate(388)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(14.4 54.2) rotate(333)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(16.9 44.0) rotate(414)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(21.7 34.5) rotate(360)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(28.5 26.5) rotate(441)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(37.0 20.2) rotate(386)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(46.7 16.0) rotate(467)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(77.8 17.6) rotate(259)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(87.0 22.8) rotate(340)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(94.8 29.9) rotate(285)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(100.8 38.7) rotate(366)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(104.6 48.6) rotate(312)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(106.0 59.0) rotate(393)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(105.0 69.6) rotate(338)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(101.6 79.6) rotate(419)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(96.0 88.6) rotate(364)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(88.6 96.0) rotate(446)"/></g><g fill="#fbeedd" stroke="#a87a32" stroke-width="1"><path d="M60 118C50 114 49 104 52 100C56 102 58 105 60 109C62 105 64 102 68 100C71 104 70 114 60 118Z"/><path d="M60 118C55 112 56 103 60 99C64 103 65 112 60 118Z"/></g></svg><b>${initial(D.groom.short)}</b><b>${initial(D.bride.short)}</b></div><h1 class="script${long}">${g}</h1><p class="amp">${and}</p><p class="script${long}" role="heading" aria-level="1">${b}</p></div></section>
 ${D.verse.on ? `<section class="verse"><img src="assets/arch.webp" alt="">${[8,27,46,68,88].map((x, i) => `<i class="petal" style="left:${x}%;animation-duration:${9 + i * 2}s;animation-delay:-${i * 3}s"></i>`).join('')}
  <div class="in rv"><p class="eyebrow">${u('bis')}</p><p class="bism" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>${div}<p class="it">${t(D.verse.text)}</p><p class="eyebrow">${t(D.verse.ref)}</p></div></section>` : ''}
 <div class="vines">
@@ -69,7 +64,7 @@ ${main ? `<section><div class="rv"><h2>${t(main.name)}</h2><p class="eyebrow">${
  <div class="count" id="count">${['d','h','m','s'].map(k => `<div><b data-c="${k}">–</b><span>${u(k)}</span></div>`).join('')}</div>` : `<p class="it">${u('tba')}</p>`}</div></section>` : ''}
 ${D.letter.on ? `<section class="letter"><div class="frame rv">${['a','b','c','d'].map(k => `<img class="${k}" src="assets/corner.webp" alt="">`).join('')}<h2>${u('love')}</h2><p class="it">${t(D.letter.text)}</p><p class="script">${g} ${and} ${b}</p></div></section>` : ''}
 <section><p class="eyebrow rv">${u('fam')}</p><div class="fam rv">${person(D.groom, 'groom', 'groom', 'son')}${person(D.bride, 'bride', 'bride', 'dau')}</div><p class="it rv">${t(D.request)}</p></section>
-${D.story.on && D.story.items.length ? `<section>${head('began', 'story')}<div>${D.story.items.map((s, i) => { const p = safeImg(s.photo), a = pics[i % 3]; return `<article class="st rv"><div class="pic">${p ? `<img src="${esc(p)}" alt="">` : `<img class="art ${a === 'couple' ? 'cp' : ''}" src="assets/${a}.webp" alt="">`}</div><div class="card">${s.year ? `<span class="yr">${esc(dg(s.year))}</span>` : ''}<h3>${t(s.title)}</h3><p class="it">${t(s.text)}</p><img class="spray" src="assets/spray.webp" alt=""></div></article>`; }).join('')}</div></section>` : ''}
+${D.story.on && D.story.items.length ? `<section>${head('began', 'story')}<div>${D.story.items.map((s, i) => { const p = safeImg(s.photo), a = pics[i % 3]; return `<article class="st rv"><div class="pic">${p ? `<img src="${esc(p)}" alt="">` : `<img class="${a === 'couple' ? '' : 'art'}" src="assets/${a}.webp" alt="">`}</div><div class="card">${s.year ? `<span class="yr">${esc(dg(s.year))}</span>` : ''}<h3>${t(s.title)}</h3><p class="it">${t(s.text)}</p><img class="spray" src="assets/spray.webp" alt=""></div></article>`; }).join('')}</div></section>` : ''}
 ${evs.length ? `<section>${head('join', 'cel')}${evs.map(e => `<article class="ev rv"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 99V22C2 12 32 12 50 1C68 12 98 12 98 22V99Z" fill="#fdf6e8" stroke="#bd8f42" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M5 97V23C5 15 34 14 50 4C66 14 95 15 95 23V97Z" fill="none" stroke="#d8b87d" vector-effect="non-scaling-stroke"/></svg>
  <img class="ic" src="assets/${e.id}.webp" alt=""><p class="eyebrow">${e.date ? `${fmt(e, {weekday:'long'})}${e.time ? ' · ' + time(e) : ''}` : u('tba')}</p><h3>${t(e.name)}</h3><p class="eyebrow">${fmt(e, {day:'numeric', month:'long', year:'numeric'})}</p><p class="v">${t(e.venue)}</p><p class="it">${t(e.address)}</p>
  ${safeUrl(e.map) ? `<a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">${u('dir')}</a>` : ''}${calBtn(e, 'cal', 'alt')}<img class="f" src="assets/spray.webp" alt=""><img class="f r" src="assets/spray.webp" alt=""></article>`).join('')}</section>` : ''}
@@ -85,10 +80,19 @@ ${D.wishes.length ? `<section>${head('from2', 'notes')}<div class="wishes" tabin
 </div>
 <section class="end"><img src="assets/arch.webp" alt=""><div class="in rv"><p class="it">${u('see')}</p><p class="script">${g} ${and} ${b}</p>${div}</div></section>
 </main>
-<div class="tools"><button data-auto aria-label="${u('auto')}" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="go" d="M10 3v12m-5-5l5 5 5-5"/><path class="st0" d="M7 4v12M13 4v12"/></svg></button>${D.toggle ? `<button data-lang lang="${lang === 'en' ? 'bn' : 'en'}" aria-label="${u('switch')}">${lang === 'en' ? 'বাং' : 'EN'}</button>` : ''}${D.music ? `<button data-music aria-label="${u('music')}" aria-pressed="false"></button>` : ''}</div>`;
+<div class="tools"><button data-auto aria-label="${u('auto')}" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="go" d="M10 3v12m-5-5l5 5 5-5"/><path class="st0" d="M7 4v12M13 4v12"/></svg></button>${song() ? `<button data-music aria-label="${u('music')}" aria-pressed="false"></button>` : ''}</div>`;
   document.body.classList.toggle('locked', !opened);
   app.querySelector('main').inert = !opened;
-  observe(); tick(); musicIcon(); restore();
+  observe(); tick(); musicIcon(); restore(); scene();
+}
+// the moving first page: shown once it really plays, paused when out of view
+let sceneIO, verseIO;
+function scene() {
+  const v = app.querySelector('.scene video'), vs = app.querySelector('.verse'); if (sceneIO) sceneIO.disconnect();
+  if (verseIO) verseIO.disconnect(); if (vs && 'IntersectionObserver' in window) { verseIO = new IntersectionObserver(e => vs.classList.toggle('live', e[e.length - 1].isIntersecting)); verseIO.observe(vs); }
+  if (!v || !opened || document.getElementById('cover')) return; v.muted = true; v.defaultMuted = true;
+  v.addEventListener('timeupdate', () => { if (v.currentTime > .05) v.classList.add('on'); }); const go = () => { const p = v.play(); if (p) p.catch(() => {}); };
+  sceneIO = new IntersectionObserver(e => e[e.length - 1].isIntersecting ? go() : v.pause()); sceneIO.observe(v);
 }
 // petals fly out from a point on the screen
 function burst(x, y, n = 16) {
@@ -98,10 +102,12 @@ function burst(x, y, n = 16) {
     p.animate([{transform: 'translate(0,0) scale(.3)', opacity: 1}, {transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 40}px) rotate(${a * 90}deg)`, opacity: 1, offset: .4}, {transform: `translate(${Math.cos(a) * d * 1.3}px,${Math.sin(a) * d + 150}px) rotate(${a * 200}deg)`, opacity: 0}], {duration: 2200 + Math.random() * 1400, easing: 'ease-out'}).onfinish = () => p.remove();
   }
 }
+// the scroll button is only offered at the top, so it does not sit on the text
+addEventListener('scroll', () => { const b = app.querySelector('[data-auto]'); if (b) b.classList.toggle('off', !auto && scrollY > innerHeight * .6); }, {passive: true});
 const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 // slow automatic scrolling, off as soon as the guest touches the page
 function autoScroll(on) {
-  cancelAnimationFrame(auto); auto = 0; const b = app.querySelector('[data-auto]'); if (b) b.setAttribute('aria-pressed', !!on); if (!on) return;
+  cancelAnimationFrame(auto); auto = 0; const b = app.querySelector('[data-auto]'); if (b) { b.setAttribute('aria-pressed', !!on); if (!on) b.classList.toggle('off', scrollY > innerHeight * .6); } if (!on) return;
   let y = scrollY, last = 0;
   const step = n => {
     const d = Math.min(.05, last ? (n - last) / 1000 : 0); last = n; y += d * 70; scrollTo({top: y, behavior: 'instant'});
@@ -117,7 +123,7 @@ function observe() {
   const els = app.querySelectorAll('.rv');
   if (PREVIEW || !('IntersectionObserver' in window)) return els.forEach(e => e.classList.add('in-view'));
   root.classList.add('js'); io && io.disconnect();
-  io = new IntersectionObserver(a => a.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }), {threshold:.08});
+  io = new IntersectionObserver(a => a.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }), {rootMargin:'0px 0px 12% 0px'});
   els.forEach(e => io.observe(e));
 }
 function tick() {
@@ -128,15 +134,21 @@ function tick() {
   c.querySelectorAll('[data-c]').forEach(b => { b.textContent = dg(String(v[b.dataset.c]).padStart(2, '0')); });
 }
 setInterval(tick, 1000);
+let fade = 0, resume = false;
+// quiet while the guest is in another app or tab
+document.addEventListener('visibilitychange', () => { if (!audio) return; if (document.hidden) { resume = !audio.paused; audio.pause(); } else if (resume) { resume = false; play(); } });
 function musicIcon() {
   const b = app.querySelector('[data-music]'); if (!b) return;
   const on = !!audio && !audio.paused; b.setAttribute('aria-pressed', on);
   b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8v4h3l4 3V5L6 8z" fill="currentColor"/>${on ? '<path d="M13 7.5q2 2.500 0 5M15.500 5q4 5 0 10"/>' : '<path d="M13.500 8l4 4m0-4l-4 4"/>'}</svg>`;
 }
+const song = () => D.music === 'none' ? '' : safeImg(D.music || 'assets/music-1.mp3');
 function play() {
-  if (!D.music || PREVIEW) return;
-  if (!audio) { const s = safeImg(D.music); if (!s) return; audio = new Audio(s); audio.loop = true; ['play', 'pause', 'error'].forEach(e => audio.addEventListener(e, musicIcon)); }
+  if (!song() || PREVIEW) return;
+  if (!audio) { audio = new Audio(song()); audio.loop = true; ['play', 'pause', 'error'].forEach(e => audio.addEventListener(e, musicIcon)); }
+  const full = Math.max(.1, Math.min(1, (+D.volume || 70) / 100)); audio.volume = 0;
   audio.play().catch(() => musicIcon());
+  clearInterval(fade); fade = setInterval(() => { audio.volume = Math.min(full, audio.volume + full / 25); if (audio.volume >= full) clearInterval(fade); }, 100);
 }
 function keep() { const f = document.getElementById('rsvp'); if (f) form = Object.fromEntries(new FormData(f)); }
 function restore() { const f = document.getElementById('rsvp'); if (f) for (const k in form) if (f.elements[k]) f.elements[k].value = form[k]; }
@@ -145,32 +157,34 @@ const phone = p => { const d = String(p || '').replace(/[০-৯]/g, c => '০�
 app.addEventListener('click', e => {
   if (e.target.closest('[data-open]') && !opened) {
     opened = true; const c = document.getElementById('cover'); c.classList.add('open'); play(); scrollTo(0, 0);
-    const quick = CALM;
-    const h = app.querySelector('.hero'); h.classList.add('wait'); burst(...mid(c.querySelector('.seal')), 22);
-    setTimeout(() => h.classList.remove('wait'), quick ? 0 : 6200);
-    setTimeout(() => { c.remove(); document.body.classList.remove('locked'); app.querySelector('main').inert = false; }, quick ? 100 : 9600);
-  } else if (e.target.closest('[data-lang]')) {
-    if (document.querySelector('#cover.open')) return;
-    autoScroll(false); keep(); const y = scrollY / document.body.scrollHeight; lang = lang === 'en' ? 'bn' : 'en';
-    try { localStorage.setItem('invite-lang', lang); } catch (x) {}
-    render(); scrollTo(0, y * document.body.scrollHeight); app.querySelector('[data-lang]').focus({preventScroll:true});
+    const quick = CALM, h = app.querySelector('.hero'); h.classList.add('wait'); burst(...mid(c.querySelector('.seal')), 12);
+    let over = false; const done = () => { if (over) return; over = true; c.remove(); document.body.classList.remove('locked'); app.querySelector('main').inert = false; scene(); };
+    setTimeout(() => h.classList.remove('wait'), quick ? 0 : 5400);
+    c.addEventListener('transitionend', x => { if (x.target.classList.contains('curt') && x.propertyName === 'transform') done(); });
+    setTimeout(done, quick ? 100 : 7000);
   } else if (e.target.closest('[data-auto]')) { autoScroll(!auto);
   } else if (e.target.closest('[data-music]')) { audio && !audio.paused ? audio.pause() : play(); }
 });
 app.addEventListener('submit', e => {
   e.preventDefault(); keep();
   const err = e.target.querySelector('.err'), to = form.to || (D.rsvp.bridePhone ? 'bf' : 'gf');
-  if (!form.reply || !(form.name || '').trim()) { err.textContent = UI[lang].need1; return; }
+  if (!form.reply || !(form.name || '').trim()) { err.textContent = word('need1'); return; }
   const n = phone(to === 'gf' ? D.rsvp.groomPhone : D.rsvp.bridePhone);
-  if (!n) { err.textContent = UI[lang].nophone; return; }
+  if (!n) { err.textContent = word('nophone'); return; }
   err.textContent = '';
-  const msg = [`${raw(D.groom.short)} & ${raw(D.bride.short)}`, `${UI[lang].reply}: ${UI[lang][form.reply]}`, `${UI[lang].name}: ${form.name.trim()}`, (form.wish || '').trim()].filter(Boolean).join('\n');
+  const msg = [`${raw(D.groom.short)} & ${raw(D.bride.short)}`, `${word('reply')}: ${word(form.reply)}`, `${word('name')}: ${form.name.trim()}`, (form.wish || '').trim()].filter(Boolean).join('\n');
   const url = `https://wa.me/${n}?text=${encodeURIComponent(msg)}`; if (!PREVIEW) location.href = url; else window.open(url, '_blank', 'noopener');
 });
 if (PREVIEW) addEventListener('message', e => {
   if (e.source !== window.parent || (e.origin !== location.origin && e.origin !== 'null')) return;
   if (e.data && e.data.invite) { D = e.data.invite; if (e.data.lang) lang = e.data.lang; const y = scrollY; keep(); render(); scrollTo(0, y); }
 });
-render();
-if (PREVIEW) window.parent.postMessage('invite-ready', '*');
+// get everything ready before the first tap, so nothing pops in later
+(async () => {
+  const pics = PREVIEW ? [] : ['curtain', 'seal', 'side', 'scene', 'vine', 'vine-r', 'arch', 'corner', 'spray', 'divider'].map(n => { const i = new Image(); i.src = `assets/${n}.webp`; return i.decode().catch(() => {}); });
+  const fonts = document.fonts ? Promise.all((D.lang === 'bn' || lang === 'bn' ? ['17px NotoBn', '40px Galada', '20px Cinzel'] : ['19px Cormorant', '40px Alex', '20px Cinzel', '600 20px Cinzel']).map(f => document.fonts.load(f, lang === 'bn' ? 'কনে' : 'Ab').catch(() => {}))) : 0;
+  await Promise.race([Promise.all([...pics.slice(0, 4), fonts]), new Promise(y => setTimeout(y, 6000))]);
+  render(); if (!PREVIEW && song()) { audio = new Audio(); audio.preload = 'auto'; audio.src = song(); audio.loop = true; ['play', 'pause', 'error'].forEach(e => audio.addEventListener(e, musicIcon)); }
+  if (PREVIEW) window.parent.postMessage('invite-ready', '*');
+})();
 })();

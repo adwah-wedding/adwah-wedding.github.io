@@ -2,7 +2,8 @@
 window.INVITE = {
   "lang": "en",
   "toggle": true,
-  "music": "",
+  "music": "assets/music-1.mp3",
+  "volume": 70,
   "couplePhoto": "",
   "groom": {
     "short": {
