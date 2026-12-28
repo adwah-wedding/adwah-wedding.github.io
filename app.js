@@ -1,0 +1,176 @@
+(() => {
+'use strict';
+const app = document.getElementById('app'), root = document.documentElement;
+const PREVIEW = new URLSearchParams(location.search).has('preview') && window.parent !== window;
+let D = window.INVITE, lang, opened = PREVIEW, audio = null, form = {}, auto = 0;
+const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+try { lang = localStorage.getItem('invite-lang'); } catch (e) {}
+if (!D.toggle || !['en', 'bn'].includes(lang)) lang = D.lang;
+
+const UI = {
+ en: {inv:'Wedding invitation of',tap:'Tap to open',bis:'In the name of Allah',save:'Save the date',keep:'Keep the date',d:'Days',h:'Hours',m:'Minutes',s:'Seconds',love:'With love',fam:'Together with their families',groom:'The groom',bride:'The bride',son:'Son of',dau:'Daughter of',began:'How it began',story:'Our Story',join:'Join us for',cel:'The Celebrations',dir:'Directions',cal:'Add to calendar',grat:'With gratitude',gift:'A Gift, If You Wish',need:'Our celebration needs you',will:'Will You Join Us?',by:'Please reply by',reply:'Your reply',yes:'Joyfully accepts',no:'Regretfully declines',to:'Replying to',bf:"Bride's family",gf:"Groom's family",name:'Your name',from:'From…',wish:'Your wish for the couple',wph:'A wish, a prayer…',send:'Send my reply',note:'This opens WhatsApp with your reply ready to send.',need1:'Please choose a reply and write your name.',nophone:'Replies are not open yet. Please check back soon.',from2:'From your guests',notes:'Notes of Good Wishes',see:'We look forward to seeing you',tba:'Date to be announced',music:'Play or pause music',switch:'বাংলায় দেখুন',auto:'Start or stop slow scrolling'},
+ bn: {inv:'শুভ বিবাহের আমন্ত্রণ',tap:'খুলতে ট্যাপ করুন',bis:'আল্লাহর নামে',save:'তারিখটি মনে রাখুন',keep:'ক্যালেন্ডারে রাখুন',d:'দিন',h:'ঘণ্টা',m:'মিনিট',s:'সেকেন্ড',love:'ভালোবাসাসহ',fam:'দুই পরিবারের পক্ষ থেকে',groom:'বর',bride:'কনে',son:'পিতা-মাতা',dau:'পিতা-মাতা',began:'যেভাবে শুরু',story:'আমাদের গল্প',join:'আপনি আমন্ত্রিত',cel:'অনুষ্ঠানসমূহ',dir:'লোকেশন দেখুন',cal:'ক্যালেন্ডারে যোগ করুন',grat:'কৃতজ্ঞতায়',gift:'উপহার প্রসঙ্গে',need:'আপনার অপেক্ষায় আমরা',will:'আপনি আসছেন তো?',by:'উত্তর জানানোর শেষ তারিখ',reply:'আপনার উত্তর',yes:'সানন্দে আসছি',no:'দুঃখিত, পারছি না',to:'কাকে জানাচ্ছেন',bf:'কনেপক্ষ',gf:'বরপক্ষ',name:'আপনার নাম',from:'নাম লিখুন…',wish:'বর-কনের জন্য শুভকামনা',wph:'দোয়া বা শুভেচ্ছা…',send:'উত্তর পাঠান',note:'আপনার উত্তরসহ WhatsApp খুলবে।',need1:'উত্তর বেছে নিয়ে আপনার নাম লিখুন।',nophone:'উত্তর নেওয়া এখনো শুরু হয়নি। একটু পরে আবার দেখুন।',from2:'অতিথিদের কাছ থেকে',notes:'শুভেচ্ছা বার্তা',see:'আপনার আসার অপেক্ষায় রইলাম',tba:'তারিখ শীঘ্রই জানানো হবে',music:'গান চালু বা বন্ধ',switch:'View in English',auto:'ধীরে স্ক্রল চালু বা বন্ধ'}
+};
+const EVENTS = ['mehndi', 'nikah'], list = () => D.events.filter(e => e.on && EVENTS.includes(e.id)), pick = l => l.find(e => e.id === D.main) || l.find(e => e.id === 'nikah') || l[0];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const raw = o => (o && (o[lang] || o.en || o.bn)) || '';
+const t = o => esc(raw(o)), u = k => esc(UI[lang][k]);
+const dg = v => lang === 'bn' ? String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(v);
+const safeImg = s => /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|(?!\w+:|\/\/)[^"'<>]+)$/.test(s || '') ? s : '';
+const safeUrl = s => /^https?:\/\//i.test(s || '') ? s : '';
+const parts = e => (e.date || '').split('-').map(Number);
+const wall = e => { const [y, m, d] = parts(e); return y ? new Date(Date.UTC(y, m - 1, d)) : null; };
+const instant = e => e.date ? new Date(`${e.date}T${e.time || '00:00'}:00+06:00`) : null; // Bangladesh time
+const fmt = (e, o) => { const w = wall(e); return w ? esc(new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-GB', {timeZone:'UTC', ...o}).format(w)) : ''; };
+const time = e => {
+  if (!e.time) return '';
+  const [h, m] = e.time.split(':').map(Number), c = `${h % 12 || 12}:${String(m).padStart(2, '0')}`;
+  if (lang === 'en') return `${c} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত'} ${dg(c)}`;
+};
+const initial = o => { const s = raw(o).trim(); if (!s) return ''; return esc(window.Intl && Intl.Segmenter ? [...new Intl.Segmenter(lang).segment(s)][0].segment : [...s][0]); };
+const div = '<img class="divider" src="assets/divider.webp" alt="">';
+const head = (a, b) => `<div class="rv"><p class="eyebrow">${u(a)}</p><h2>${u(b)}</h2>${div}</div>`;
+
+function calLink(e) {
+  const s = instant(e); if (!s) return null;
+  const z = d => d.toISOString().replace(/[-:]|\.\d{3}/g, ''), end = new Date(+s + 3 * 36e5);
+  const title = `${raw(e.name)} – ${raw(D.groom.short)} & ${raw(D.bride.short)}`, loc = [raw(e.venue), raw(e.address)].filter(Boolean).join(', ');
+  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) {
+    const q = v => v.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
+    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Invitation//EN','BEGIN:VEVENT',`UID:${e.id}-${z(s)}@invitation`,`DTSTAMP:${z(s)}`,`DTSTART:${z(s)}`,`DTEND:${z(end)}`,`SUMMARY:${q(title)}`,`LOCATION:${q(loc)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n'));
+  }
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action:'TEMPLATE', text:title, dates:`${z(s)}/${z(end)}`, location:loc});
+}
+const calBtn = (e, k, c) => { const l = calLink(e); return l ? `<a class="btn ${c}" href="${esc(l)}" target="_blank" rel="noopener">${u(k)}</a>` : ''; };
+
+function render() {
+  root.lang = lang;
+  const evs = list(), main = pick(evs);
+  const and = lang === 'bn' ? 'ও' : '&amp;', g = t(D.groom.short), b = t(D.bride.short), mono = initial(D.groom.short) + initial(D.bride.short);
+  const long = Math.max(raw(D.groom.short).length, raw(D.bride.short).length) > 9 ? ' long' : '';
+  document.title = `${raw(D.groom.short)} & ${raw(D.bride.short)}`;
+  const person = (p, img, role, of) => `<div><img src="assets/${img}.webp" alt=""><p class="eyebrow">${u(role)}</p><h3${Math.max(...raw(p.full).split(/\s+/).map(w => w.length)) > 7 ? ' class="long"' : ''}>${t(p.full)}</h3><p class="it">${u(of)}</p><p>${t(p.father)}</p><p>${t(p.mother)}</p></div>`;
+  const pics = ['lantern', 'nikah', 'couple'], hp = safeImg(D.couplePhoto);
+  app.innerHTML = `
+${opened ? '' : `<div id="cover"><i class="curt l"></i><i class="curt r"></i><div class="env"><div class="body"></div>
+ <div class="flapwrap"><div class="flap"></div></div><img class="side" src="assets/side.webp" alt=""><img class="side r" src="assets/side.webp" alt="">
+ <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" vector-effect="non-scaling-stroke"><path d="M0 0L50 47L100 0" stroke="#8c652c" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M0 0L50 47L100 0" stroke="#f3e2bd" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M0 100L42 54M100 100L58 54" stroke="#f4e6c8" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g></svg>
+ <div class="envtext"><p class="eyebrow">${u('inv')}</p><p class="script">${g} ${and} ${b}</p><button class="btn" data-open>${u('tap')}</button></div>
+ <button class="seal" data-open aria-label="${u('tap')}"><b>${mono}</b></button></div></div>`}
+<main>
+<section class="hero"><div class="in names"><div class="mono">${mono}</div><h1 class="script${long}">${g}</h1><p class="amp">${and}</p><p class="script${long}" role="heading" aria-level="1">${b}</p></div>
+ ${hp ? `<img class="photo-hero" src="${esc(hp)}" alt="${g} &amp; ${b}">` : '<img class="couple" src="assets/couple.webp" alt="">'}</section>
+${D.verse.on ? `<section class="verse"><img src="assets/arch.webp" alt="">${[8,27,46,68,88].map((x, i) => `<i class="petal" style="left:${x}%;animation-duration:${9 + i * 2}s;animation-delay:-${i * 3}s"></i>`).join('')}
+ <div class="in rv"><p class="eyebrow">${u('bis')}</p><p class="bism" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>${div}<p class="it">${t(D.verse.text)}</p><p class="eyebrow">${t(D.verse.ref)}</p></div></section>` : ''}
+<div class="vines">
+${main ? `<section><div class="rv"><h2>${t(main.name)}</h2><p class="eyebrow">${u('save')}</p>
+ ${main.date ? `<p class="script day">${fmt(main, {weekday:'long'})}</p><p class="num">${fmt(main, {day:'numeric'})}</p><p class="eyebrow">${fmt(main, {month:'long', year:'numeric'})}</p><p class="it" style="margin:4px 0 20px">${time(main)}</p>${calBtn(main, 'keep', '')}
+ <div class="count" id="count">${['d','h','m','s'].map(k => `<div><b data-c="${k}">–</b><span>${u(k)}</span></div>`).join('')}</div>` : `<p class="it">${u('tba')}</p>`}</div></section>` : ''}
+${D.letter.on ? `<section class="letter"><div class="frame rv">${['a','b','c','d'].map(k => `<img class="${k}" src="assets/corner.webp" alt="">`).join('')}<h2>${u('love')}</h2><p class="it">${t(D.letter.text)}</p><p class="script">${g} ${and} ${b}</p></div></section>` : ''}
+<section><p class="eyebrow rv">${u('fam')}</p><div class="fam rv">${person(D.groom, 'groom', 'groom', 'son')}${person(D.bride, 'bride', 'bride', 'dau')}</div><p class="it rv">${t(D.request)}</p></section>
+${D.story.on && D.story.items.length ? `<section>${head('began', 'story')}<div>${D.story.items.map((s, i) => { const p = safeImg(s.photo), a = pics[i % 3]; return `<article class="st rv"><div class="pic">${p ? `<img src="${esc(p)}" alt="">` : `<img class="art ${a === 'couple' ? 'cp' : ''}" src="assets/${a}.webp" alt="">`}</div><div class="card">${s.year ? `<span class="yr">${esc(dg(s.year))}</span>` : ''}<h3>${t(s.title)}</h3><p class="it">${t(s.text)}</p><img class="spray" src="assets/spray.webp" alt=""></div></article>`; }).join('')}</div></section>` : ''}
+${evs.length ? `<section>${head('join', 'cel')}${evs.map(e => `<article class="ev rv"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 99V22C2 12 32 12 50 1C68 12 98 12 98 22V99Z" fill="#fdf6e8" stroke="#bd8f42" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M5 97V23C5 15 34 14 50 4C66 14 95 15 95 23V97Z" fill="none" stroke="#d8b87d" vector-effect="non-scaling-stroke"/></svg>
+ <img class="ic" src="assets/${e.id}.webp" alt=""><p class="eyebrow">${e.date ? `${fmt(e, {weekday:'long'})}${e.time ? ' · ' + time(e) : ''}` : u('tba')}</p><h3>${t(e.name)}</h3><p class="eyebrow">${fmt(e, {day:'numeric', month:'long', year:'numeric'})}</p><p class="v">${t(e.venue)}</p><p class="it">${t(e.address)}</p>
+ ${safeUrl(e.map) ? `<a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">${u('dir')}</a>` : ''}${calBtn(e, 'cal', 'alt')}<img class="f" src="assets/spray.webp" alt=""><img class="f r" src="assets/spray.webp" alt=""></article>`).join('')}</section>` : ''}
+${D.gift.on ? `<section class="gift">${head('grat', 'gift')}<svg class="rv" viewBox="0 0 130 120" aria-hidden="true"><path d="M16 52h98v62H16z" fill="#6f3b47"/><path d="M56 52h18v62H56z" fill="#c79a4b"/><path d="M60 52h5v62h-5z" fill="#f3dba0"/><g class="lid"><path d="M10 36h110v20H10z" fill="#87505b"/><path d="M56 36h18v20H56z" fill="#c79a4b"/><path d="M65 36C44 40 24 28 34 14S62 18 65 36C68 18 86 0 96 14S86 40 65 36Z" fill="#c79a4b" stroke="#8c652c" stroke-width="1.5"/><circle cx="65" cy="33" r="7" fill="#f3dba0" stroke="#8c652c"/></g></svg><p class="it rv">${t(D.gift.text)}</p></section>` : ''}
+${D.rsvp.on ? `<section>${head('need', 'will')}${D.rsvp.deadline ? `<p class="it" style="margin-top:10px">${u('by')} ${fmt({date:D.rsvp.deadline}, {day:'numeric', month:'long', year:'numeric'})}</p>` : ''}
+ <form class="rs rv" id="rsvp" novalidate><div class="mono">${mono}</div>
+ <fieldset><legend>${u('reply')}</legend>${['yes','no'].map(k => `<label><input type="radio" name="reply" value="${k}">${u(k)}</label>`).join('')}</fieldset>
+ ${D.rsvp.groomPhone && D.rsvp.bridePhone ? `<fieldset><legend>${u('to')}</legend>${['bf','gf'].map((k, i) => `<label><input type="radio" name="to" value="${k}"${i ? '' : ' checked'}>${u(k)}</label>`).join('')}</fieldset>` : ''}
+ <label class="lb" for="rn">${u('name')}</label><input id="rn" type="text" name="name" maxlength="80" autocomplete="name" placeholder="${u('from')}">
+ <label class="lb" for="rw">${u('wish')}</label><textarea id="rw" name="wish" rows="2" maxlength="500" placeholder="${u('wph')}"></textarea>
+ <p class="err" role="alert"></p><button class="btn alt">${u('send')}</button><p class="note">${u('note')}</p></form></section>` : ''}
+${D.wishes.length ? `<section>${head('from2', 'notes')}<div class="wishes" tabindex="0" role="region" aria-label="${u('notes')}">${D.wishes.map(w => `<div class="card"><p class="it">${esc(w.text)}</p><p class="script">${esc(w.name)}</p></div>`).join('')}</div></section>` : ''}
+</div>
+<section class="end"><img src="assets/arch.webp" alt=""><div class="in rv"><p class="it">${u('see')}</p><p class="script">${g} ${and} ${b}</p>${div}</div></section>
+</main>
+<div class="tools"><button data-auto aria-label="${u('auto')}" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="go" d="M10 3v12m-5-5l5 5 5-5"/><path class="st0" d="M7 4v12M13 4v12"/></svg></button>${D.toggle ? `<button data-lang lang="${lang === 'en' ? 'bn' : 'en'}" aria-label="${u('switch')}">${lang === 'en' ? 'বাং' : 'EN'}</button>` : ''}${D.music ? `<button data-music aria-label="${u('music')}" aria-pressed="false"></button>` : ''}</div>`;
+  document.body.classList.toggle('locked', !opened);
+  app.querySelector('main').inert = !opened;
+  observe(); tick(); musicIcon(); restore();
+}
+// petals fly out from a point on the screen
+function burst(x, y, n = 16) {
+  if (CALM) return;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'), a = Math.random() * 6.28, d = 50 + Math.random() * 110; p.className = 'bit'; p.style.cssText = `left:${x}px;top:${y}px`; document.body.append(p);
+    p.animate([{transform: 'translate(0,0) scale(.3)', opacity: 1}, {transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 40}px) rotate(${a * 90}deg)`, opacity: 1, offset: .4}, {transform: `translate(${Math.cos(a) * d * 1.3}px,${Math.sin(a) * d + 150}px) rotate(${a * 200}deg)`, opacity: 0}], {duration: 2200 + Math.random() * 1400, easing: 'ease-out'}).onfinish = () => p.remove();
+  }
+}
+const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+// slow automatic scrolling, off as soon as the guest touches the page
+function autoScroll(on) {
+  cancelAnimationFrame(auto); auto = 0; const b = app.querySelector('[data-auto]'); if (b) b.setAttribute('aria-pressed', !!on); if (!on) return;
+  let y = scrollY, last = 0;
+  const step = n => {
+    const d = Math.min(.05, last ? (n - last) / 1000 : 0); last = n; y += d * 70; scrollTo({top: y, behavior: 'instant'});
+    if (y >= document.documentElement.scrollHeight - innerHeight) return autoScroll(false);
+    auto = requestAnimationFrame(step);
+  };
+  auto = requestAnimationFrame(step);
+}
+['wheel', 'touchstart', 'keydown'].forEach(k => addEventListener(k, e => { if (auto && (k === 'wheel' || !(e.target.closest && e.target.closest('[data-auto]')))) autoScroll(false); }, {passive: true}));
+
+let io;
+function observe() {
+  const els = app.querySelectorAll('.rv');
+  if (PREVIEW || !('IntersectionObserver' in window)) return els.forEach(e => e.classList.add('in-view'));
+  root.classList.add('js'); io && io.disconnect();
+  io = new IntersectionObserver(a => a.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }), {threshold:.08});
+  els.forEach(e => io.observe(e));
+}
+function tick() {
+  const c = document.getElementById('count'); if (!c) return;
+  const m = pick(list());
+  let s = Math.max(0, Math.floor((instant(m) - Date.now()) / 1000));
+  const v = {d:Math.floor(s / 86400), h:Math.floor(s / 3600) % 24, m:Math.floor(s / 60) % 60, s:s % 60};
+  c.querySelectorAll('[data-c]').forEach(b => { b.textContent = dg(String(v[b.dataset.c]).padStart(2, '0')); });
+}
+setInterval(tick, 1000);
+function musicIcon() {
+  const b = app.querySelector('[data-music]'); if (!b) return;
+  const on = !!audio && !audio.paused; b.setAttribute('aria-pressed', on);
+  b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8v4h3l4 3V5L6 8z" fill="currentColor"/>${on ? '<path d="M13 7.5q2 2.500 0 5M15.500 5q4 5 0 10"/>' : '<path d="M13.500 8l4 4m0-4l-4 4"/>'}</svg>`;
+}
+function play() {
+  if (!D.music || PREVIEW) return;
+  if (!audio) { const s = safeImg(D.music); if (!s) return; audio = new Audio(s); audio.loop = true; ['play', 'pause', 'error'].forEach(e => audio.addEventListener(e, musicIcon)); }
+  audio.play().catch(() => musicIcon());
+}
+function keep() { const f = document.getElementById('rsvp'); if (f) form = Object.fromEntries(new FormData(f)); }
+function restore() { const f = document.getElementById('rsvp'); if (f) for (const k in form) if (f.elements[k]) f.elements[k].value = form[k]; }
+const phone = p => { const d = String(p || '').replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, '').replace(/^00/, ''); return /^01\d{9}$/.test(d) ? '88' + d : d; };
+
+app.addEventListener('click', e => {
+  if (e.target.closest('[data-open]') && !opened) {
+    opened = true; const c = document.getElementById('cover'); c.classList.add('open'); play(); scrollTo(0, 0);
+    const quick = CALM;
+    const h = app.querySelector('.hero'); h.classList.add('wait'); burst(...mid(c.querySelector('.seal')), 22);
+    setTimeout(() => h.classList.remove('wait'), quick ? 0 : 6200);
+    setTimeout(() => { c.remove(); document.body.classList.remove('locked'); app.querySelector('main').inert = false; }, quick ? 100 : 9600);
+  } else if (e.target.closest('[data-lang]')) {
+    if (document.querySelector('#cover.open')) return;
+    autoScroll(false); keep(); const y = scrollY / document.body.scrollHeight; lang = lang === 'en' ? 'bn' : 'en';
+    try { localStorage.setItem('invite-lang', lang); } catch (x) {}
+    render(); scrollTo(0, y * document.body.scrollHeight); app.querySelector('[data-lang]').focus({preventScroll:true});
+  } else if (e.target.closest('[data-auto]')) { autoScroll(!auto);
+  } else if (e.target.closest('[data-music]')) { audio && !audio.paused ? audio.pause() : play(); }
+});
+app.addEventListener('submit', e => {
+  e.preventDefault(); keep();
+  const err = e.target.querySelector('.err'), to = form.to || (D.rsvp.bridePhone ? 'bf' : 'gf');
+  if (!form.reply || !(form.name || '').trim()) { err.textContent = UI[lang].need1; return; }
+  const n = phone(to === 'gf' ? D.rsvp.groomPhone : D.rsvp.bridePhone);
+  if (!n) { err.textContent = UI[lang].nophone; return; }
+  err.textContent = '';
+  const msg = [`${raw(D.groom.short)} & ${raw(D.bride.short)}`, `${UI[lang].reply}: ${UI[lang][form.reply]}`, `${UI[lang].name}: ${form.name.trim()}`, (form.wish || '').trim()].filter(Boolean).join('\n');
+  const url = `https://wa.me/${n}?text=${encodeURIComponent(msg)}`; if (!PREVIEW) location.href = url; else window.open(url, '_blank', 'noopener');
+});
+if (PREVIEW) addEventListener('message', e => {
+  if (e.source !== window.parent || (e.origin !== location.origin && e.origin !== 'null')) return;
+  if (e.data && e.data.invite) { D = e.data.invite; if (e.data.lang) lang = e.data.lang; const y = scrollY; keep(); render(); scrollTo(0, y); }
+});
+render();
+if (PREVIEW) window.parent.postMessage('invite-ready', '*');
+})();

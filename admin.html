@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin – Wedding Invitation</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:500 16px/1.55 system-ui,NotoBn,sans-serif;color:#3b2528;background:#f4ede2}
+header{position:sticky;top:0;z-index:5;background:#5f2f3c;color:#fff4e2;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font:600 19px/1.3 Cinzel,NotoBn,serif;margin-right:auto}
+button,.file{font:600 15px/1.2 system-ui,NotoBn,sans-serif;min-height:42px;padding:9px 16px;border-radius:8px;border:1px solid #b99a72;background:#fffaf0;color:#5f2f3c;cursor:pointer;display:inline-flex;align-items:center}
+.main{background:#f0cf8b;border-color:#f0cf8b;color:#43202a}.link{background:none;color:#fff4e2;border-color:#a87b80}
+:focus-visible{outline:3px solid #b4772b;outline-offset:2px}.file:has(:focus-visible){outline:3px solid #b4772b}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:26px;max-width:1240px;margin:auto;padding:22px 20px 60px}
+details{background:#fffdf8;border:1px solid #dfcfb6;border-radius:10px;margin-bottom:12px}
+summary{padding:14px 18px;font-weight:700;font-size:17px;cursor:pointer;color:#5f2f3c}
+.in{padding:2px 18px 20px}.f{margin-top:14px}.f>span,.f>label{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two small{display:block;color:#75595a;font-size:12.5px}
+input:not([type=checkbox],[type=file]),textarea,select{width:100%;font:500 16px/1.45 system-ui,NotoBn,sans-serif;color:#3b2528;padding:9px 11px;border:1px solid #bda98c;border-radius:7px;background:#fff}
+textarea{min-height:84px;resize:vertical}
+.ck{display:flex;gap:9px;align-items:center;font-weight:600;margin-top:12px;min-height:32px}.ck input{width:19px;height:19px;accent-color:#5f2f3c}
+.box{border-top:1px solid #dfcfb6;margin-top:20px;padding-top:4px}.box h3{font-size:16px;margin-top:12px;color:#5f2f3c}
+.hint{font-size:14px;color:#6b5050;margin-top:5px}.ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ph img{width:58px;height:74px;object-fit:cover;border-radius:6px}
+.file input{position:absolute;opacity:0;width:1px}
+#todo{background:#fbe9c4;border:1px solid #d9b468;border-radius:10px;padding:13px 18px;margin-bottom:14px}#todo ul{padding-left:20px}
+#todo.ok{background:#e3ecd8;border-color:#9db083}
+aside{position:sticky;top:84px;height:calc(100vh - 104px);display:flex;flex-direction:column;gap:10px}
+iframe{flex:1;width:100%;border:8px solid #3d262b;border-radius:26px;background:#c5a88c}
+aside div{display:flex;gap:8px;align-items:center}aside b{margin-right:auto}[aria-pressed=true]{background:#5f2f3c;color:#fff4e2}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3b2528;color:#fff;padding:12px 20px;border-radius:9px;max-width:92vw}#msg:empty{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;height:720px}}@media(max-width:520px){.two{grid-template-columns:1fr}.wrap{padding-inline:12px}}
+</style>
+</head>
+<body>
+<header><h1>বিয়ের কার্ড – Admin</h1><button class="link" id="reset">খসড়া মুছুন</button><label class="file">data.js খুলুন<input type="file" id="load" accept=".js"></label><button class="main" id="save">data.js ডাউনলোড</button></header>
+<div class="wrap"><main><div id="todo" role="status"></div><form id="form"></form></main>
+<aside><div><b>প্রিভিউ</b><button type="button" data-pl="en">EN</button><button type="button" data-pl="bn">বাং</button></div><iframe id="pv" src="index.html?preview" title="Invitation preview"></iframe></aside></div>
+<div id="msg" role="status"></div>
+<script src="data.js"></script>
+<script>
+(() => {
+'use strict';
+const KEY = 'invite-draft', $ = s => document.querySelector(s), F = $('#form');
+const clone = o => JSON.parse(JSON.stringify(o)), EVENTS = ['mehndi', 'nikah'];
+const tidy = d => { d.events = d.events.filter(e => EVENTS.includes(e.id)); if (!EVENTS.includes(d.main)) d.main = 'nikah'; return d; }, saved = tidy(clone(window.INVITE));
+let D = clone(saved), pl = D.lang, base = JSON.stringify(saved), openSet = new Set(['0']), msgT;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = m => { $('#msg').textContent = m; clearTimeout(msgT); msgT = setTimeout(() => $('#msg').textContent = '', 5000); };
+try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.base === base) { D = tidy(d.data); say('আগের খসড়া ফিরিয়ে আনা হয়েছে।'); } } catch (e) {}
+const get = p => p.split('.').reduce((o, k) => o[k], D);
+const set = (p, v) => { const k = p.split('.'), l = k.pop(); k.reduce((o, x) => o[x], D)[l] = v; };
+
+const one = (p, label, type = 'text', hint = '') => `<div class="f"><label for="${p}">${label}</label><input id="${p}" data-p="${p}" type="${type}" value="${esc(get(p))}">${hint ? `<p class="hint">${hint}</p>` : ''}</div>`;
+const two = (p, label, area) => `<div class="f"><span>${label}</span><div class="two">${['en', 'bn'].map(l => { const a = `data-p="${p}.${l}" aria-label="${label} (${l === 'en' ? 'English' : 'বাংলা'})"`; return `<div><small>${l === 'en' ? 'English' : 'বাংলা'}</small>${area ? `<textarea ${a}>${esc(get(p)[l])}</textarea>` : `<input ${a} value="${esc(get(p)[l])}">`}</div>`; }).join('')}</div></div>`;
+const chk = (p, label) => `<label class="ck"><input type="checkbox" data-p="${p}" ${get(p) ? 'checked' : ''}>${label}</label>`;
+const sel = (p, label, o) => `<div class="f"><label for="${p}">${label}</label><select id="${p}" data-p="${p}">${o.map(([v, n]) => `<option value="${esc(v)}" ${get(p) === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
+const photo = (p, label) => `<div class="f"><span>${label}</span><div class="ph">${get(p) ? `<img src="${esc(get(p))}" alt="">` : ''}<label class="file">ছবি বাছুন<input type="file" accept="image/*" data-photo="${p}"></label>${get(p) ? `<button type="button" data-act="nophoto" data-i="${p}">ছবি সরান</button>` : ''}</div></div>`;
+
+function build() {
+  const S = [];
+  S.push(['বর ও কনে', ['groom', 'bride'].map(k => { const n = k === 'groom' ? 'বরের' : 'কনের'; return `<div class="box"><h3>${k === 'groom' ? 'বর' : 'কনে'}</h3>${two(k + '.short', n + ' ডাক নাম')}${two(k + '.full', n + ' পুরো নাম')}${two(k + '.father', n + ' বাবার নাম')}${two(k + '.mother', n + ' মায়ের নাম')}</div>`; }).join('') + `<div class="box">${photo('couplePhoto', 'দুজনের ছবি (না দিলে আঁকা ছবি থাকবে)')}</div>`]);
+  S.push(['অনুষ্ঠান, তারিখ ও ভেন্যু', sel('main', 'কাউন্টডাউন কোন অনুষ্ঠানের?', D.events.map(e => [e.id, e.name.bn || e.name.en])) + D.events.map((e, i) => { const p = 'events.' + i; return `<div class="box"><h3>${esc(e.name.bn || e.name.en)}</h3>${chk(p + '.on', 'এই অনুষ্ঠান দেখাও')}${two(p + '.name', 'অনুষ্ঠানের নাম')}<div class="two">${one(p + '.date', 'তারিখ', 'date')}${one(p + '.time', 'সময় (বাংলাদেশ)', 'time')}</div>${two(p + '.venue', 'ভেন্যু')}${two(p + '.address', 'ঠিকানা')}${one(p + '.map', 'Google Maps লিংক', 'url', 'Google Maps → Share → Copy link। খালি থাকলে লোকেশন বাটন দেখাবে না।')}</div>`; }).join('')]);
+  S.push(['আমাদের গল্প', chk('story.on', 'গল্প দেখাও') + D.story.items.map((s, i) => { const p = 'story.items.' + i; return `<div class="box"><h3>গল্প ${i + 1}</h3>${one(p + '.year', 'সাল')}${two(p + '.title', 'শিরোনাম')}${two(p + '.text', 'লেখা', 1)}${photo(p + '.photo', 'ছবি (ঐচ্ছিক)')}<div class="f"><button type="button" data-act="delstory" data-i="${i}">গল্প ${i + 1} মুছুন</button></div></div>`; }).join('') + `<div class="f"><button type="button" data-act="addstory">+ আরেকটি গল্প</button></div>`]);
+  S.push(['আয়াত, চিঠি ও উপহারের লেখা', chk('verse.on', 'আয়াত দেখাও') + two('verse.text', 'আয়াতের অনুবাদ', 1) + two('verse.ref', 'সূত্র') + `<div class="box">${chk('letter.on', 'চিঠি দেখাও')}${two('letter.text', 'অতিথিকে চিঠি', 1)}</div><div class="box">${two('request', 'আমন্ত্রণের লাইন', 1)}</div><div class="box">${chk('gift.on', 'উপহারের অংশ দেখাও')}${two('gift.text', 'উপহারের লেখা', 1)}</div>`]);
+  S.push(['RSVP (WhatsApp)', chk('rsvp.on', 'RSVP ফর্ম দেখাও') + one('rsvp.bridePhone', 'কনেপক্ষের WhatsApp নম্বর', 'tel') + one('rsvp.groomPhone', 'বরপক্ষের WhatsApp নম্বর', 'tel', 'যেমন 01XXXXXXXXX। বিদেশি নম্বর হলে দেশের কোডসহ লিখুন। এই নম্বর ওয়েবসাইটে সবাই দেখতে পাবে।') + one('rsvp.deadline', 'উত্তর দেওয়ার শেষ তারিখ (ঐচ্ছিক)', 'date')]);
+  S.push(['অতিথিদের শুভেচ্ছা', `<p class="hint">WhatsApp-এ পাওয়া শুভেচ্ছা এখানে যোগ করুন। একটিও না থাকলে এই অংশ দেখাবে না।</p>` + D.wishes.map((w, i) => `<div class="box">${one(`wishes.${i}.name`, 'নাম')}<div class="f"><label for="w${i}">শুভেচ্ছা</label><textarea id="w${i}" data-p="wishes.${i}.text">${esc(w.text)}</textarea></div><div class="f"><button type="button" data-act="delwish" data-i="${i}">এই শুভেচ্ছা মুছুন</button></div></div>`).join('') + `<div class="f"><button type="button" data-act="addwish">+ শুভেচ্ছা যোগ করুন</button></div>`]);
+  S.push(['ভাষা ও গান', sel('lang', 'প্রথমে কোন ভাষায় খুলবে?', [['en', 'English'], ['bn', 'বাংলা']]) + chk('toggle', 'ভাষা বদলানোর বাটন দেখাও') + one('music', 'গানের ফাইলের নাম', 'text', 'গানের ফাইলটি index.html-এর পাশে রাখুন, তারপর এখানে নাম লিখুন, যেমন music.mp3')]);
+  F.innerHTML = S.map(([h, b], i) => `<details data-s="${i}" ${openSet.has(String(i)) ? 'open' : ''}><summary>${h}</summary><div class="in">${b}</div></details>`).join('');
+  F.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => openSet[d.open ? 'add' : 'delete'](d.dataset.s)));
+}
+function todo() {
+  const L = [], w = [];
+  if (['groom', 'bride'].some(k => ['short', 'full', 'father', 'mother'].some(f => /^(Groom|Bride)('s (father|mother)| Full Name)?$/.test(D[k][f].en) || /^(বর|কনে)$|(পুরো নাম|বাবার নাম|মায়ের নাম)$/.test(D[k][f].bn)))) L.push('বর-কনে ও বাবা-মায়ের নাম (English ও বাংলা)');
+  const ev = D.events.filter(e => e.on), or = saved.events;
+  if (ev.some(e => e.venue.en === 'Venue name' || e.venue.bn === 'ভেন্যুর নাম' || /^Address, area/.test(e.address.en) || /^ঠিকানা, এলাকা/.test(e.address.bn))) L.push('ভেন্যু ও ঠিকানা (English ও বাংলা)');
+  if (ev.some(e => !e.date || !e.time || ['2027-02-11', '2027-02-12'].includes(e.date))) L.push('তারিখ ও সময় মিলিয়ে নিন (শুরুতে নমুনা তারিখ দেওয়া ছিল)');
+  if (ev.some(e => !e.map)) L.push('Google Maps লিংক');
+  if (ev.some(e => e.map && !/^https?:\/\//i.test(e.map))) L.push('Google Maps লিংক https:// দিয়ে শুরু হতে হবে');
+  if (D.story.on && D.story.items.some(s => /^Write one or two/.test(s.text.en) || /এখানে দুই লাইনে লিখুন/.test(s.text.bn))) L.push('আমাদের গল্প');
+  if (D.rsvp.on && !D.rsvp.groomPhone && !D.rsvp.bridePhone) L.push('RSVP-এর WhatsApp নম্বর');
+  $('#todo').className = L.length ? '' : 'ok';
+  $('#todo').innerHTML = L.length ? `<b>এখনো বাকি</b><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>` : '<b>সব তথ্য দেওয়া হয়েছে।</b> data.js ডাউনলোড করে আপলোড করুন।';
+}
+let ready = false;
+const push = () => { if (ready) $('#pv').contentWindow.postMessage({invite: clone(D), lang: pl}, '*'); document.querySelectorAll('[data-pl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pl === pl)); };
+let T; const changed = () => { todo(); clearTimeout(T); T = setTimeout(() => { push(); try { localStorage.setItem(KEY, JSON.stringify({base, data: D})); } catch (e) { say('খসড়া ব্রাউজারে রাখা গেল না। এখনই data.js ডাউনলোড করুন।'); } }, 350); };
+addEventListener('message', e => { if (e.source === $('#pv').contentWindow && e.data === 'invite-ready') { ready = true; push(); } });
+$('#pv').addEventListener('load', () => { ready = true; push(); });
+
+F.addEventListener('submit', e => e.preventDefault());
+F.addEventListener('input', e => { const p = e.target.dataset.p; if (!p) return; set(p, e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'text' || e.target.tagName === 'TEXTAREA' ? e.target.value : e.target.value.trim()); if (p === 'lang') pl = D.lang; changed(); });
+F.addEventListener('change', async e => {
+  const p = e.target.dataset.photo, f = e.target.files && e.target.files[0]; if (!p || !f) return;
+  try {
+    const b = await createImageBitmap(f, {imageOrientation: 'from-image'}), k = Math.min(1, 1000 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+    c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
+    set(p, c.toDataURL('image/jpeg', .82)); build(); changed();
+  } catch (x) { say('এই ছবি খোলা গেল না। JPG বা PNG দিয়ে চেষ্টা করুন।'); }
+});
+F.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const i = +b.dataset.i, e2 = {en: '', bn: ''};
+  ({nophoto: () => set(b.dataset.i, ''), delstory: () => D.story.items.splice(i, 1), addstory: () => D.story.items.push({year: '', title: {...e2}, text: {...e2}, photo: ''}), delwish: () => D.wishes.splice(i, 1), addwish: () => D.wishes.push({name: '', text: ''})})[b.dataset.act]();
+  build(); changed();
+});
+document.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { pl = b.dataset.pl; push(); });
+$('#save').onclick = () => {
+  const js = '/* All invitation details. Edit with admin.html, then replace this file. */\nwindow.INVITE = ' + JSON.stringify(D, null, 2).replace(/</g, '\\u003c') + ';\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([js], {type: 'text/javascript'})); a.download = 'data.js'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  say('data.js ডাউনলোড হয়েছে। পুরোনো data.js-এর জায়গায় এটি রাখুন।');
+};
+$('#load').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const s = await f.text(), d = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)); if (!d.groom || !d.events || !d.story || !d.rsvp) throw 0; D = tidy(d); pl = D.lang; build(); changed(); say('ফাইল খোলা হয়েছে।'); } catch (x) { say('এটি এই ওয়েবসাইটের data.js নয়।'); }
+  e.target.value = '';
+};
+let arm = false; $('#reset').onclick = e => { if (!arm) { arm = true; e.target.textContent = 'নিশ্চিত? আবার চাপুন'; setTimeout(() => { arm = false; e.target.textContent = 'খসড়া মুছুন'; }, 4000); return; } arm = false; e.target.textContent = 'খসড়া মুছুন'; try { localStorage.removeItem(KEY); } catch (x) {} D = clone(saved); pl = D.lang; build(); todo(); push(); say('খসড়া মুছে data.js-এর তথ্য ফেরানো হয়েছে।'); };
+build(); todo(); push();
+})();
+</script>
+</body>
+</html>
