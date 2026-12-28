@@ -1,43 +1,43 @@
-/* All invitation details. Edit with admin.html, then replace this file. */
+/* All invitation details. Saved by admin.html. */
 window.INVITE = {
   "lang": "en",
   "toggle": true,
-  "music": "assets/music-1.mp3",
+  "music": "assets/uploads/my7ikaby-2bd3yd.mp3",
   "volume": 70,
   "couplePhoto": "",
   "groom": {
     "short": {
-      "en": "Groom",
+      "en": "Wahid",
       "bn": "বর"
     },
     "full": {
-      "en": "Groom Full Name",
+      "en": "Abdur Rahman Wahid",
       "bn": "বরের পুরো নাম"
     },
     "father": {
-      "en": "Groom's father",
+      "en": "Abdullah Abdul Monaf",
       "bn": "বরের বাবার নাম"
     },
     "mother": {
-      "en": "Groom's mother",
+      "en": "Razia Sultana Ruby",
       "bn": "বরের মায়ের নাম"
     }
   },
   "bride": {
     "short": {
-      "en": "Bride",
+      "en": "Adiba",
       "bn": "কনে"
     },
     "full": {
-      "en": "Bride Full Name",
+      "en": "Sayeda Adiba Shanjana",
       "bn": "কনের পুরো নাম"
     },
     "father": {
-      "en": "Bride's father",
+      "en": "Mohammad Amin Uddin",
       "bn": "কনের বাবার নাম"
     },
     "mother": {
-      "en": "Bride's mother",
+      "en": "Sayeda Jebonnesa",
       "bn": "কনের মায়ের নাম"
     }
   },
@@ -45,7 +45,7 @@ window.INVITE = {
   "events": [
     {
       "id": "mehndi",
-      "on": true,
+      "on": false,
       "name": {
         "en": "Mehndi Night",
         "bn": "মেহেদি সন্ধ্যা"
@@ -69,17 +69,17 @@ window.INVITE = {
         "en": "The Nikah",
         "bn": "নিকাহ"
       },
-      "date": "2027-02-12",
-      "time": "16:30",
+      "date": "2027-01-21",
+      "time": "20:00",
       "venue": {
-        "en": "Venue name",
+        "en": "K. B. Convention Hall",
         "bn": "ভেন্যুর নাম"
       },
       "address": {
-        "en": "Address, area, city",
+        "en": "Kalamia Bazar, East Bakalia, Chattogram",
         "bn": "ঠিকানা, এলাকা, শহর"
       },
-      "map": ""
+      "map": "https://maps.app.goo.gl/PYBzpVo8QdfzJQKY7"
     }
   ],
   "verse": {
@@ -108,13 +108,13 @@ window.INVITE = {
     "on": true,
     "items": [
       {
-        "year": "2024",
+        "year": "2025",
         "title": {
           "en": "How we met",
           "bn": "প্রথম দেখা"
         },
         "text": {
-          "en": "Write one or two lines here about how you met.",
+          "en": "For four years, we studied at the same university, yet our paths never truly crossed.  \nFate finally brought us together in an external course, where our story began.  \nHe fell in love with her simplicity and the joyful warmth of her smile.  \nShe, in turn, was captivated by his innocence and genuine heart.  \nAnd just like that, two hearts found their way to each other.",
           "bn": "কীভাবে দেখা হলো, এখানে দুই লাইনে লিখুন।"
         },
         "photo": ""
@@ -126,7 +126,7 @@ window.INVITE = {
           "bn": "কথা পাকা"
         },
         "text": {
-          "en": "Write one or two lines here about the engagement.",
+          "en": "He promised her that one day, they would be together forever.  \nA promise made with love, sincerity, and a heart full of dreams.  \nHe stayed true to his words and took the first step toward their future.  \nWith courage, he shared his love and intentions with his family.  \nAnd today, that promise is becoming our beautiful reality.",
           "bn": "বাগদানের গল্প এখানে দুই লাইনে লিখুন।"
         },
         "photo": ""
@@ -138,7 +138,7 @@ window.INVITE = {
           "bn": "নতুন শুরু"
         },
         "text": {
-          "en": "Write one or two lines here about the wedding.",
+          "en": "As 2027 begins, we are stepping into a beautiful new chapter of our lives.  \nA chapter filled with love, promises, and dreams we will build together.  \nWe are leaving behind the days of waiting and embracing a future as one.  \nWith our families' blessings and love in our hearts, we begin this journey hand in hand.  \nHere's to our forever, our new beginning, and a lifetime of togetherness.",
           "bn": "বিয়ের কথা এখানে দুই লাইনে লিখুন।"
         },
         "photo": ""
@@ -155,8 +155,15 @@ window.INVITE = {
   "rsvp": {
     "on": true,
     "deadline": "",
-    "groomPhone": "",
+    "groomPhone": "+8801811795065",
     "bridePhone": ""
   },
-  "wishes": []
+  "wishes": [],
+  "ui": {
+    "en": {},
+    "bn": {}
+  },
+  "musicName": "Ranjha – Flute Cover  Instrumental  Divyansh Shrivatava  Shershaah  Sidharth–Kiara  B Praak.mp3",
+  "cover": "assets/uploads/my7iljf4-j936g3.jpg",
+  "coverKey": "[3,\"en\",{\"en\":\"Wahid\",\"bn\":\"বর\"},{\"en\":\"Adiba\",\"bn\":\"কনে\"},\"nikah\",[[\"mehndi\",false,\"2027-02-11\"],[\"nikah\",true,\"2027-01-21\"]],null,null]"
 };
