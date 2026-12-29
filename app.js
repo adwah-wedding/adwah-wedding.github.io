@@ -46,17 +46,19 @@ function render() {
   const and = lang === 'bn' ? 'ও' : '&amp;', g = t(D.groom.short), b = t(D.bride.short), mono = initial(D.groom.short) + initial(D.bride.short);
   const long = Math.max(raw(D.groom.short).length, raw(D.bride.short).length) > (lang === 'bn' ? 6 : 8) ? ' long' : '';
   document.title = `${raw(D.groom.short)} & ${raw(D.bride.short)}`;
-  const person = (p, img, role, of) => `<div><img src="assets/${img}.webp" alt=""><p class="eyebrow">${u(role)}</p><h3${Math.max(...raw(p.full).split(/\s+/).map(w => w.length)) > 7 ? ' class="long"' : ''}>${t(p.full)}</h3><p class="it">${u(of)}</p><p>${t(p.father)}</p><p>${t(p.mother)}</p></div>`;
+  // both names share one size, so the two columns match
+  const wide = [D.groom, D.bride].some(p => raw(p.full).split(/\s+/).some(w => w.length > 9)) ? ' class="long"' : '';
+  const person = (p, img, role, of) => `<div><img src="assets/${img}.webp" alt=""><p class="eyebrow">${u(role)}</p><h3${wide}>${t(p.full).trim().split(/\s+/).join('<br>')}</h3><p class="it">${u(of)}</p><p>${t(p.father)}</p><p class="with">${raw(p.father) && raw(p.mother) ? and : ''}</p><p>${t(p.mother)}</p></div>`;
   const pics = ['lantern', 'nikah', 'couple'], hp = safeImg(D.couplePhoto);
   app.innerHTML = `
-${opened ? '' : `<div id="cover"><div class="curt l"><i></i></div><div class="curt r"><i></i></div><div class="env"><div class="body"></div>
+${opened ? '' : `<div id="cover"><canvas class="drape" aria-hidden="true"></canvas><div class="env"><div class="body"></div>
  <div class="flapwrap"><div class="flap"></div></div><img class="side" src="assets/side.webp" alt=""><img class="side r" src="assets/side.webp" alt="">
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" vector-effect="non-scaling-stroke"><path d="M0 0L50 47L100 0" stroke="#8c652c" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M0 0L50 47L100 0" stroke="#f3e2bd" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M0 100L42 54M100 100L58 54" stroke="#f4e6c8" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g></svg>
  <div class="envtext"><p class="eyebrow">${u('inv')}</p><p class="script">${g} ${and} ${b}</p><button class="btn" data-open>${u('tap')}</button></div>
  <button class="seal" data-open aria-label="${u('tap')}"><b>${mono}</b></button></div></div>`}
 <main>
 <section class="hero"><div class="scene"><img src="${hp ? esc(hp) : 'assets/scene.webp'}" alt="">${CALM || hp ? '' : '<video src="assets/scene.mp4" muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>'}</div><div class="in names"><div class="crest"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#a87a32" stroke-width="1.6"/><g fill="#b98f4a"><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(45.8 103.7) rotate(254)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(36.2 99.3) rotate(335)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(27.8 92.9) rotate(280)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(21.2 84.6) rotate(362)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(16.6 75.1) rotate(307)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(14.3 64.8) rotate(388)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(14.4 54.2) rotate(333)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(16.9 44.0) rotate(414)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(21.7 34.5) rotate(360)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(28.5 26.5) rotate(441)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(37.0 20.2) rotate(386)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(46.7 16.0) rotate(467)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(77.8 17.6) rotate(259)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(87.0 22.8) rotate(340)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(94.8 29.9) rotate(285)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(100.8 38.7) rotate(366)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(104.6 48.6) rotate(312)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(106.0 59.0) rotate(393)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(105.0 69.6) rotate(338)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(101.6 79.6) rotate(419)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(96.0 88.6) rotate(364)"/><path d="M0 0C-3-4-2.6-10 0-14C2.6-10 3-4 0 0Z" transform="translate(88.6 96.0) rotate(446)"/></g><g fill="#fbeedd" stroke="#a87a32" stroke-width="1"><path d="M60 118C50 114 49 104 52 100C56 102 58 105 60 109C62 105 64 102 68 100C71 104 70 114 60 118Z"/><path d="M60 118C55 112 56 103 60 99C64 103 65 112 60 118Z"/></g></svg><b>${initial(D.groom.short)}</b><b>${initial(D.bride.short)}</b></div><h1 class="script${long}">${g}</h1><p class="amp">${and}</p><p class="script${long}" role="heading" aria-level="1">${b}</p></div></section>
-${D.verse.on ? `<section class="verse"><img src="assets/arch.webp" alt="">${[8,27,46,68,88].map((x, i) => `<i class="petal" style="left:${x}%;animation-duration:${9 + i * 2}s;animation-delay:-${i * 3}s"></i>`).join('')}
+${D.verse.on ? `<section class="verse"><img src="assets/arch.webp" alt="">
  <div class="in rv"><p class="eyebrow">${u('bis')}</p><p class="bism" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>${div}<p class="it">${t(D.verse.text)}</p><p class="eyebrow">${t(D.verse.ref)}</p></div></section>` : ''}
 <div class="vines">
 ${main ? `<section><div class="rv"><h2>${t(main.name)}</h2><p class="eyebrow">${u('save')}</p>
@@ -70,7 +72,7 @@ ${evs.length ? `<section>${head('join', 'cel')}${evs.map(e => `<article class="e
  ${safeUrl(e.map) ? `<a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">${u('dir')}</a>` : ''}${calBtn(e, 'cal', 'alt')}<img class="f" src="assets/spray.webp" alt=""><img class="f r" src="assets/spray.webp" alt=""></article>`).join('')}</section>` : ''}
 ${D.gift.on ? `<section class="gift">${head('grat', 'gift')}<svg class="rv" viewBox="0 0 130 120" aria-hidden="true"><path d="M16 52h98v62H16z" fill="#6f3b47"/><path d="M56 52h18v62H56z" fill="#c79a4b"/><path d="M60 52h5v62h-5z" fill="#f3dba0"/><g class="lid"><path d="M10 36h110v20H10z" fill="#87505b"/><path d="M56 36h18v20H56z" fill="#c79a4b"/><path d="M65 36C44 40 24 28 34 14S62 18 65 36C68 18 86 0 96 14S86 40 65 36Z" fill="#c79a4b" stroke="#8c652c" stroke-width="1.5"/><circle cx="65" cy="33" r="7" fill="#f3dba0" stroke="#8c652c"/></g></svg><p class="it rv">${t(D.gift.text)}</p></section>` : ''}
 ${D.rsvp.on ? `<section>${head('need', 'will')}${D.rsvp.deadline ? `<p class="it" style="margin-top:10px">${u('by')} ${fmt({date:D.rsvp.deadline}, {day:'numeric', month:'long', year:'numeric'})}</p>` : ''}
- <form class="rs rv" id="rsvp" novalidate><div class="mono">${mono}</div>
+ <form class="rs rv" id="rsvp" novalidate><div class="mono"><span><b>${initial(D.groom.short)}</b><i>${and}</i><b>${initial(D.bride.short)}</b><img class="r1" src="assets/rose.webp" alt=""><img class="r2" src="assets/rose-w.webp" alt=""></span></div>
  <fieldset><legend>${u('reply')}</legend>${['yes','no'].map(k => `<label><input type="radio" name="reply" value="${k}">${u(k)}</label>`).join('')}</fieldset>
  ${D.rsvp.groomPhone && D.rsvp.bridePhone ? `<fieldset><legend>${u('to')}</legend>${['bf','gf'].map((k, i) => `<label><input type="radio" name="to" value="${k}"${i ? '' : ' checked'}>${u(k)}</label>`).join('')}</fieldset>` : ''}
  <label class="lb" for="rn">${u('name')}</label><input id="rn" type="text" name="name" maxlength="80" autocomplete="name" placeholder="${u('from')}">
@@ -80,10 +82,11 @@ ${D.wishes.length ? `<section>${head('from2', 'notes')}<div class="wishes" tabin
 </div>
 <section class="end"><img src="assets/arch.webp" alt=""><div class="in rv"><p class="it">${u('see')}</p><p class="script">${g} ${and} ${b}</p>${div}</div></section>
 </main>
+<div class="drift" aria-hidden="true">${Array.from({length: 6}, (_, i) => `<i style="left:${(i * 37 + 8) % 92}%;width:${9 + i % 4 * 2}px;height:${12 + i % 4 * 2}px;animation-duration:${9 + i * 5 % 8}s;animation-delay:-${(i * 2.3 % 13).toFixed(1)}s;--dx:${(i % 2 ? -1 : 1) * (30 + i * 11 % 50)}px"></i>`).join('')}</div>
 <div class="tools"><button data-auto aria-label="${u('auto')}" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="go" d="M10 3v12m-5-5l5 5 5-5"/><path class="st0" d="M7 4v12M13 4v12"/></svg></button>${song() ? `<button data-music aria-label="${u('music')}" aria-pressed="false"></button>` : ''}</div>`;
   document.body.classList.toggle('locked', !opened);
   app.querySelector('main').inert = !opened;
-  observe(); tick(); musicIcon(); restore(); scene();
+  observe(); tick(); musicIcon(); restore(); scene(); stage = opened ? null : drape(document.querySelector('#cover .drape'));
 }
 // the moving first page: shown once it really plays, paused when out of view
 let sceneIO, verseIO;
@@ -93,6 +96,57 @@ function scene() {
   if (!v || !opened || document.getElementById('cover')) return; v.muted = true; v.defaultMuted = true;
   v.addEventListener('timeupdate', () => { if (v.currentTime > .05) v.classList.add('on'); }); const go = () => { const p = v.play(); if (p) p.catch(() => {}); };
   sceneIO = new IntersectionObserver(e => e[e.length - 1].isIntersecting ? go() : v.pause()); sceneIO.observe(v);
+}
+// the curtain: two lace panels that are gathered, tied back with flowers, then drawn aside
+let stage = null;
+function drape(cv) {
+  if (!cv) return null;
+  const load = n => { const i = new Image(); i.onload = () => { if (!from) paint(0); }; i.src = `assets/${n}.webp`; return i; };
+  const x = cv.getContext('2d'); let from = 0, W = 0, H = 0;
+  const lace = load('curtain'), top = load('valance'), rose = load('spray');
+  const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v, ease = v => { v = clamp(v); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
+  const TIE = .46, N = 140;
+  // one long, even motion: gathered to the tie, then on to the sides, never stopping half way
+  const glide = v => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+  function panel(t) {
+    const p = (t - 2.3) / 4.6, q = glide((t - 5.6) / 3), edge = [];
+    for (let i = 0; i <= N; i++) {
+      const v = i / N, k = glide(p * 1.22 - (v - TIE) * (v - TIE) * .75); // the cloth away from the tie follows a little later
+      const goal = v < TIE ? mix(.47, .085, ease(v / TIE) * .55 + v / TIE * .45) : mix(.085, .27, ease((v - TIE) / (1 - TIE)) * .6 + (v - TIE) / (1 - TIE) * .4);
+      edge.push(mix(.535, goal, k) * W);
+    }
+    const shift = -q * W * .36, out = -W * .015 + shift, step = H / N;
+    const outline = () => { x.moveTo(edge[0] + shift, 0); for (let i = 1; i < N; i++) x.quadraticCurveTo(edge[i] + shift, i * step, (edge[i] + edge[i + 1]) / 2 + shift, (i + .5) * step); x.lineTo(edge[N] + shift, H); };
+    x.globalAlpha = 1 - glide((t - 7.3) / 1.3);
+    if (lace.complete && lace.naturalWidth) {
+      const sh = lace.naturalHeight / N;
+      x.save(); x.beginPath(); outline(); x.lineTo(out, H); x.lineTo(out, 0); x.clip();
+      for (let i = 0; i < N; i++) x.drawImage(lace, 0, i * sh, lace.naturalWidth, sh, out, i * step, Math.max(edge[i], edge[i + 1]) + shift - out + 1, step + 1);
+      x.restore();
+    }
+    x.beginPath(); outline(); x.lineWidth = 9; x.strokeStyle = 'rgba(122,86,62,.10)'; x.stroke(); x.lineWidth = 2; x.strokeStyle = 'rgba(122,86,62,.34)'; x.stroke();
+    const a = glide((p - .3) * 1.8) * x.globalAlpha;
+    if (a) {
+      const ty = TIE * H, tx = edge[Math.round(TIE * N)] + shift;
+      x.globalAlpha = a; x.lineCap = 'round'; x.beginPath(); x.moveTo(out, ty - H * .022); x.quadraticCurveTo(tx * .5, ty + H * .022, tx + 3, ty);
+      x.lineWidth = 6; x.strokeStyle = '#a57c3c'; x.stroke(); x.lineWidth = 2; x.strokeStyle = '#f0d9a0'; x.stroke();
+      if (rose.complete && rose.naturalWidth) { const w = Math.min(W * .34, 150), h = w * rose.naturalHeight / rose.naturalWidth; x.drawImage(rose, tx - w * .62, ty - h * .5, w, h); }
+    }
+    x.globalAlpha = 1;
+  }
+  function paint(t) {
+    W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
+    const d = Math.min(devicePixelRatio || 1, 1.5); if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
+    panel(t); x.save(); x.translate(W, 0); x.scale(-1, 1); panel(t); x.restore();
+    // the upper drapes and chandelier sit exactly where the first page has them
+    if (top.complete && top.naturalWidth) {
+      const box = Math.min(Math.max(H, 600), 880), s = Math.max(W / 864, box / 1530), ox = (W - 864 * s) * .5, oy = (box - 1530 * s) * .62;
+      x.drawImage(top, ox, oy, 864 * s, top.naturalHeight * s);
+    }
+  }
+  paint(0);
+  return {open() { from = performance.now(); const step = now => { if (!cv.isConnected) return; const t = (now - from) / 1000; paint(t); if (t < 8.8) requestAnimationFrame(step); }; requestAnimationFrame(step); }};
 }
 // petals fly out from a point on the screen
 function burst(x, y, n = 16) {
@@ -159,9 +213,9 @@ app.addEventListener('click', e => {
     opened = true; const c = document.getElementById('cover'); c.classList.add('open'); play(); scrollTo(0, 0);
     const quick = CALM, h = app.querySelector('.hero'); h.classList.add('wait'); burst(...mid(c.querySelector('.seal')), 12);
     let over = false; const done = () => { if (over) return; over = true; c.remove(); document.body.classList.remove('locked'); app.querySelector('main').inert = false; scene(); };
-    setTimeout(() => h.classList.remove('wait'), quick ? 0 : 5400);
-    c.addEventListener('transitionend', x => { if (x.target.classList.contains('curt') && x.propertyName === 'transform') done(); });
-    setTimeout(done, quick ? 100 : 7000);
+    setTimeout(() => h.classList.remove('wait'), quick ? 0 : 6700);
+    if (!quick && stage) stage.open();
+    setTimeout(done, quick ? 100 : 8700);
   } else if (e.target.closest('[data-auto]')) { autoScroll(!auto);
   } else if (e.target.closest('[data-music]')) { audio && !audio.paused ? audio.pause() : play(); }
 });
@@ -181,7 +235,7 @@ if (PREVIEW) addEventListener('message', e => {
 });
 // get everything ready before the first tap, so nothing pops in later
 (async () => {
-  const pics = PREVIEW ? [] : ['curtain', 'seal', 'side', 'scene', 'vine', 'vine-r', 'arch', 'corner', 'spray', 'divider'].map(n => { const i = new Image(); i.src = `assets/${n}.webp`; return i.decode().catch(() => {}); });
+  const pics = PREVIEW ? [] : ['curtain', 'valance', 'rose', 'rose-w', 'spray', 'seal', 'side', 'scene', 'vine', 'vine-r', 'arch', 'corner', 'spray', 'divider'].map(n => { const i = new Image(); i.src = `assets/${n}.webp`; return i.decode().catch(() => {}); });
   const fonts = document.fonts ? Promise.all((D.lang === 'bn' || lang === 'bn' ? ['17px NotoBn', '40px Galada', '20px Cinzel'] : ['19px Cormorant', '40px Alex', '20px Cinzel', '600 20px Cinzel']).map(f => document.fonts.load(f, lang === 'bn' ? 'কনে' : 'Ab').catch(() => {}))) : 0;
   await Promise.race([Promise.all([...pics.slice(0, 4), fonts]), new Promise(y => setTimeout(y, 6000))]);
   render(); if (!PREVIEW && song()) { audio = new Audio(); audio.preload = 'auto'; audio.src = song(); audio.loop = true; ['play', 'pause', 'error'].forEach(e => audio.addEventListener(e, musicIcon)); }

@@ -158,3 +158,29 @@ html[lang=bn] .hero .script{font-size:calc(var(--u)*5.4)}html[lang=bn] .hero .sc
 .wait{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:20px;padding:40px;text-align:center}
 @media(max-width:374px){section{padding-inline:50px}.vines:before{left:-50px}.vines:after{right:-50px}.bism{font-size:26px;margin-inline:-34px}.verse .in{padding-inline:66px}.count{margin-inline:0;gap:7px}.count b{height:64px;font-size:20px}.count span{font-size:10px}.fam{margin-inline:-2px;gap:12px}.fam p{font-size:17px}.fam img{width:96px}.fam h3{font-size:18px}.fam h3.long{font-size:14px}.envtext .script{font-size:29px}}
 @media(max-width:374px){.fam .eyebrow{letter-spacing:.06em;font-size:12.5px;white-space:nowrap}}
+
+/* the two families line up row by row */
+.fam{grid-template-rows:repeat(7,auto);row-gap:0}.fam>div{display:grid;grid-row:span 7;grid-template-rows:subgrid;align-content:start;justify-items:center;text-align:center;min-width:0}
+.fam h3{font-size:20px;text-wrap:balance}.fam h3.long{font-size:17px}.fam p.with{font:italic 500 22px/1.2 var(--b);color:var(--gold);margin-top:2px}
+@media(max-width:374px){.fam h3{font-size:17.5px}.fam h3.long{font-size:14px}}
+.rs .mono{width:80px;height:80px;white-space:nowrap}.rs .mono i{font:italic 500 19px/1 var(--b);margin:0 5px}
+/* parent names break the same way on every screen */
+.fam p:not([class]){max-width:6.3em;margin-inline:auto}
+/* initials set corner to corner */
+.rs .mono span{position:relative;display:block;width:44px;height:46px}.rs .mono span::after{content:none}
+.rs .mono b,.rs .mono i{position:absolute;line-height:1;margin:0}.rs .mono b{font:600 23px/1 var(--h)}.rs .mono b:first-of-type{left:1px;top:1px}.rs .mono b:last-of-type{right:1px;bottom:1px}.rs .mono i{left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px}
+
+/* opening: the flap lifts with its seal, then the tied curtain */
+.drape{position:absolute;inset:0;width:100%;height:100%}
+.seal{transition:transform 1.4s .25s cubic-bezier(.5,0,.5,1),opacity .35s 1.15s}
+#cover.open .seal{transform:translate3d(0,-44vh,0) scale(.86);opacity:0}
+#cover.open .envtext{transition:opacity .6s 1.1s}#cover .envtext .btn{transition:opacity .3s}#cover.open .envtext .btn{opacity:0}
+
+/* petals falling from the top on every slide */
+.drift{position:fixed;inset:0;max-width:480px;margin:auto;overflow:hidden;z-index:15;pointer-events:none;contain:strict}
+.drift i{position:absolute;top:-24px;border-radius:80% 10% 80% 40%;background:linear-gradient(#f6c4bd,#cd7f83);opacity:.85;animation:drift linear infinite}
+@keyframes drift{from{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(var(--dx),52vh,0) rotate(240deg)}to{transform:translate3d(0,106vh,0) rotate(480deg)}}
+body.locked .drift{display:none}
+@media(prefers-reduced-motion:reduce){.drift{display:none}}
+/* a rose in each empty corner of the initials ring */
+.rs .mono img{position:absolute;width:30px;height:30px}.rs .mono .r1{right:-12px;top:-9px}.rs .mono .r2{left:-12px;bottom:-9px}
