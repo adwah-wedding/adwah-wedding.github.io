@@ -101,7 +101,7 @@ window.INVITE = {
     }
   },
   "request": {
-    "en": "warmly invite you and your family to join their wedding celebrations",
+    "en": "warmly invite you to join their wedding celebrations",
     "bn": "আপনাকে সপরিবারে তাঁদের বিবাহের আনন্দে সামিল হওয়ার সাদর আমন্ত্রণ জানাচ্ছেন"
   },
   "story": {
